@@ -30,7 +30,7 @@
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
 <div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 1 · PRIMEIROS PASSOS</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 2.1 · PAISAGEM · MODELOS 3D</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 2.2 · MODELOS VERIFICADOS</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="crosshair"></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action primary" id="run">CORRER</button></div></div>
@@ -42,6 +42,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const loading=document.querySelector('#loading'),bar=document.querySelector('#bar i'),toastEl=document.querySelector('#toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,65,190);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
@@ -102,20 +103,20 @@ function addTreeCopies(source,positions,targetHeight){
  source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source),height=bounds.getSize(new THREE.Vector3()).y;
  for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
 }
-const assetLoader=new GLTFLoader();
+const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
  // Personagem Kenney Mini Characters: GLB pronto, rig e animações CC0.
- loadGLB('https://cdn.vibegamer.io/assets/mini-characters-male-c-kenney/0af0a94322/mini-characters-male-c-kenney.glb',g=>{
-  const model=g.scene;normalizeModel(model,2.08);model.rotation.y=Math.PI;fallbackVisual.visible=false;player.add(model);
+ loadGLB('https://3d.verdagris.com/assets/character-male-b/model.glb',g=>{
+  const model=g.scene;normalizeModel(model,1.9);model.rotation.y=Math.PI;fallbackVisual.visible=false;player.add(model);
   if(g.animations&&g.animations.length){avatarMixer=new THREE.AnimationMixer(model);const pick=re=>g.animations.find(a=>re.test(a.name));const idle=pick(/idle|stand/i)||g.animations[0],walk=pick(/walk|jog/i),run=pick(/sprint|run/i),jump=pick(/jump/i);avatarActions.idle=avatarMixer.clipAction(idle);if(walk)avatarActions.walk=avatarMixer.clipAction(walk);if(run)avatarActions.run=avatarMixer.clipAction(run);if(jump)avatarActions.jump=avatarMixer.clipAction(jump);playAvatarAction('idle')}
-  assetStatus.character=true;toast('Personagem 3D com animações carregado!');
+  assetStatus.character=true;console.info('ADRYAN LIFE animações:',g.animations.map(a=>a.name));toast('Personagem 3D Kenney carregado!');
  },'personagem');
- loadGLB('https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb',g=>{for(const p of treePositions){const t=g.scene.clone(true);normalizeModel(t,3.2*p.s);t.position.set(p.x,0,p.z);scene.add(t)}assetStatus.trees=true},'carvalhos');
- loadGLB('https://cdn.vibegamer.io/assets/tree-pine-tall-a-detailed-kenney/a34bda36ad/tree-pine-tall-a-detailed-kenney.glb',g=>{for(let i=0;i<12;i++){const a=i*2.4,r=72+(i%3)*8,t=g.scene.clone(true);normalizeModel(t,5.1+(i%2));t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}},'pinheiros');
- loadGLB('https://cdn.vibegamer.io/assets/van-kenney/9501720c90/van-kenney.glb',g=>{const v=g.scene;normalizeModel(v,2.25);v.position.set(15,0,-12);v.rotation.y=-Math.PI/2;scene.add(v);assetStatus.vehicle=true},'van');
- loadGLB('https://cdn.vibegamer.io/assets/race-future-kenney/7be834d3f7/race-future-kenney.glb',g=>{const v=g.scene;normalizeModel(v,1.25);v.position.set(21,0,-12);v.rotation.y=Math.PI/2;scene.add(v)},'carro esportivo');
+ loadGLB('https://3d.verdagris.com/assets/tree-oak/model.glb',g=>{for(const p of treePositions){const t=g.scene.clone(true);normalizeModel(t,3.2*p.s);t.position.set(p.x,0,p.z);scene.add(t)}assetStatus.trees=true},'carvalhos');
+ loadGLB('https://3d.verdagris.com/assets/tree-pine/model.glb',g=>{for(let i=0;i<12;i++){const a=i*2.4,r=72+(i%3)*8,t=g.scene.clone(true);normalizeModel(t,5.1+(i%2));t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}},'pinheiros');
+ loadGLB('https://3d.verdagris.com/assets/race-car-green/model.glb',g=>{const v=g.scene;normalizeModel(v,.58);v.position.set(15,0,-12);v.rotation.y=-Math.PI/2;scene.add(v);assetStatus.vehicle=true},'carro esportivo verde');
+ loadGLB('https://3d.verdagris.com/assets/race-car-white/model.glb',g=>{const v=g.scene;normalizeModel(v,.58);v.position.set(21,0,-12);v.rotation.y=Math.PI/2;scene.add(v)},'carro esportivo branco');
  loadGLB('https://cdn.vibegamer.io/assets/flag-kenney/01159e26f6/flag-kenney.glb',g=>{const f=g.scene;normalizeModel(f,2.6);f.position.set(-85,0,37);scene.add(f);const f2=f.clone(true);f2.position.set(-37,0,49);scene.add(f2);assetStatus.props=true},'bandeiras do campo');
 }
 loadEnvironmentAssets();
