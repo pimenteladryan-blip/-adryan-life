@@ -142,11 +142,11 @@ function drawHero(){
   if(hero.face<0){ctx.translate(x+21,0);ctx.scale(-1,1);ctx.translate(-(x+21),0);}
   const stretch=!hero.ground?1.06:hero.land>0?.91:1;
   ctx.translate(x+21,y+55);ctx.rotate(hero.ground?Math.sin(tick*.08)*Math.min(.035,Math.abs(hero.vx)*.006):Math.max(-.12,Math.min(.12,hero.vy*.012)));ctx.scale(1,stretch);ctx.translate(-(x+21),-(y+55));
-  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-22,y-25,88,110);
+  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-13,y-25,70,110);
   ctx.restore();
  }else{
   ctx.fillStyle='#26364b55';ctx.beginPath();ctx.ellipse(x+22,ground+7,24,6,0,0,7);ctx.fill();
-  rr(x+5,y+15,32,45,9,'#176b83');rr(x+8,y-2,27,25,9,'#bd805f');rr(x+4,y-7,34,15,8,'#202b3b');rr(x+1,y+58,17,23,5,'#203d68');rr(x+23,y+58,17,23,5,'#203d68');
+  rr(x+9,y+15,25,45,9,'#176b83');rr(x+10,y-2,23,25,9,'#bd805f');rr(x+7,y-7,29,15,8,'#202b3b');rr(x+8,y+58,12,23,5,'#203d68');rr(x+24,y+58,12,23,5,'#203d68');
  }
  if(hero.power>0){ctx.strokeStyle='#68fff0';ctx.lineWidth=5;ctx.shadowColor='#68fff0';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(x+21,y+34,43+Math.sin(tick*.3)*7,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x+21,y+34,31+Math.cos(tick*.35)*5,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
  if(hero.attack>0){ctx.save();ctx.translate(x+21,y+42);ctx.scale(hero.face,1);ctx.strokeStyle='#fff0cf';ctx.lineWidth=5;ctx.lineCap='round';ctx.shadowColor='#e86c59';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(24,-5,28,-1.15,.8);ctx.stroke();ctx.restore();}
@@ -155,7 +155,7 @@ function drawHero(){
   const x=n.x-cam;if(x<-70||x>W+70)return;
   const bob=Math.sin(tick*.075+i*1.7)*1.8;
   if(npcArt.complete&&npcArt.naturalWidth){
-   ctx.save();ctx.translate(x+21,n.y+28+bob);ctx.rotate(Math.sin(tick*.035+i)*.012);ctx.drawImage(npcArt,n.sprite*128,0,128,160,-43,-78,86,100);ctx.restore();
+   ctx.save();ctx.translate(x+21,n.y+28+bob);ctx.rotate(Math.sin(tick*.035+i)*.012);ctx.drawImage(npcArt,n.sprite*128,0,128,160,-35,-78,70,100);ctx.restore();
   }else{
    rr(x+5,n.y+12,32,38,8,['#e6a94f','#4c9da7','#d97878'][i]);
    rr(x+8,n.y-12,26,25,8,['#b97858','#d69a72','#925a49'][i]);
@@ -237,7 +237,7 @@ window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))s
 window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',false);if(['ArrowRight','d','D'].includes(e.key))setKey('right',false);if([' ','ArrowUp','w','W'].includes(e.key))setKey('jump',false);if(e.key==='x'||e.key==='X')setKey('attack',false);if(e.key==='c'||e.key==='C')setKey('power',false);});
 const start=document.getElementById('start'),panel=document.getElementById('panel');
 function showMain(){panel.innerHTML='<div class="sub">UMA AVENTURA 2D</div><h1>GUARDIÃO<br>DA CIDADE</h1><p>Uma cidade precisa de um herói. Sua história começa agora.</p><div id="menuButtons"><button id="play">▶ JOGAR</button><button id="showControls">⌨ CONTROLES</button><button id="showCredits">✦ CRÉDITOS</button></div>';document.getElementById('play').onclick=begin;document.getElementById('showControls').onclick=showControls;document.getElementById('showCredits').onclick=showCredits;}
-function begin(){running=true;start.style.display='none';document.getElementById('controls').style.display='block';try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+function begin(){running=true;start.style.display='none';document.getElementById('controls').style.display='block';try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
 function showControls(){panel.innerHTML='<div class="sub">COMO JOGAR</div><h1>CONTROLES</h1><div class="info"><b>◀ ▶</b> Andar para os lados<br><b>↑ / ESPAÇO</b> Pular<br><b>✦ / X</b> Combo de ataques (toque repetido)<br><b>⚡ / C</b> Poder de energia em área<br><b>A / D</b> Movimentar no teclado<br><b>Toque e segure</b> os botões na tela para jogar no celular.</div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 function showCredits(){panel.innerHTML='<div class="sub">EQUIPE DO PROJETO</div><h1>CRÉDITOS</h1><div class="info"><b>GUARDIÃO DA CIDADE</b><br>Conceito e protagonista: você<br>Desenvolvimento: projeto independente com assistência de IA<br>Estilo: aventura Cartoon 2D<br><br><b>OBRIGADO POR JOGAR!</b></div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 document.getElementById('play').onclick=begin;
