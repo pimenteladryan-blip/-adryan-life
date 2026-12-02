@@ -12,8 +12,8 @@
 #mission{position:absolute;left:12px;top:76px;max-width:210px;font-size:11px;line-height:1.45}#mission b{color:#b9f1c4;display:block;font-size:10px;letter-spacing:.1em;margin-bottom:4px}
 #hint{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:11px;background:#10212d99;padding:7px 12px;border-radius:20px;opacity:.85;white-space:nowrap}
 #controls{position:absolute;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;height:150px;display:flex;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
-#stick{width:116px;height:116px;border-radius:50%;border:1px solid #ffffff55;background:#122b3a55;position:relative;pointer-events:auto;backdrop-filter:blur(5px)}
-#nub{position:absolute;width:48px;height:48px;border-radius:50%;left:34px;top:34px;background:#eaf8f0aa;border:2px solid #fff;box-shadow:0 3px 12px #0004}
+#stick{touch-action:none;user-select:none;-webkit-user-select:none;width:116px;height:116px;border-radius:50%;border:1px solid #ffffff55;background:#122b3a55;position:relative;pointer-events:auto;backdrop-filter:blur(5px)}
+#nub{pointer-events:none;position:absolute;width:48px;height:48px;border-radius:50%;left:34px;top:34px;background:#eaf8f0aa;border:2px solid #fff;box-shadow:0 3px 12px #0004}
 .actions{display:grid;grid-template-columns:62px 62px;gap:9px;align-items:end;pointer-events:auto}.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff70;background:#143448b8;color:#fff;font-weight:900;font-size:10px;backdrop-filter:blur(8px)}.action.primary{width:72px;height:72px;background:#287e56d9;border-color:#b7f4cc}
 #bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:9px;color:#e5f0f2;opacity:.8;white-space:nowrap}
 #toast{position:absolute;left:50%;bottom:175px;transform:translateX(-50%);background:#10212ddd;border:1px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:opacity .25s;white-space:nowrap}
@@ -74,7 +74,7 @@ car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
 // Avatar personalizado ADRYAN: porte alto/atlético, cabelo escuro curto e uniforme de futebol.
 const player=new THREE.Group();scene.add(player);
 const fallbackVisual=new THREE.Group();player.add(fallbackVisual);
-const skin=mat(0x986747,.88),shirt=mat(0x176a9a,.72),shorts=mat(0x172633,.8),shoe=mat(0xf0eee6,.65),hair=mat(0x17191d,.9),sock=mat(0x203d59,.8);
+const skin=mat(0x986747,.88),shirt=mat(0x176a3a,.72),shorts=mat(0x172633,.8),shoe=mat(0xf0eee6,.65),hair=mat(0x17191d,.9),sock=mat(0xf0eee6,.8);
 const jerseyTrim=mat(0xe7edf0,.65);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.78,8,12),shirt);torso.scale.set(1.16,1,0.82);torso.position.y=1.48;torso.castShadow=true;fallbackVisual.add(torso);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.2,12),skin);neck.position.y=2.02;fallbackVisual.add(neck);
@@ -107,12 +107,7 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- // Personagem Kenney Mini Characters: GLB pronto, rig e animações CC0.
- loadGLB('https://3d.verdagris.com/assets/character-male-b/model.glb',g=>{
-  const model=g.scene;normalizeModel(model,1.9);model.rotation.y=Math.PI;fallbackVisual.visible=false;player.add(model);
-  if(g.animations&&g.animations.length){avatarMixer=new THREE.AnimationMixer(model);const pick=re=>g.animations.find(a=>re.test(a.name));const idle=pick(/idle|stand/i)||g.animations[0],walk=pick(/walk|jog/i),run=pick(/sprint|run/i),jump=pick(/jump/i);avatarActions.idle=avatarMixer.clipAction(idle);if(walk)avatarActions.walk=avatarMixer.clipAction(walk);if(run)avatarActions.run=avatarMixer.clipAction(run);if(jump)avatarActions.jump=avatarMixer.clipAction(jump);playAvatarAction('idle')}
-  assetStatus.character=true;console.info('ADRYAN LIFE animações:',g.animations.map(a=>a.name));toast('Personagem 3D Kenney carregado!');
- },'personagem');
+ // Mantém o avatar personalizado; não substitui por personagem genérico de biblioteca.
  loadGLB('https://3d.verdagris.com/assets/tree-oak/model.glb',g=>{for(const p of treePositions){const t=g.scene.clone(true);normalizeModel(t,3.2*p.s);t.position.set(p.x,0,p.z);scene.add(t)}assetStatus.trees=true},'carvalhos');
  loadGLB('https://3d.verdagris.com/assets/tree-pine/model.glb',g=>{for(let i=0;i<12;i++){const a=i*2.4,r=72+(i%3)*8,t=g.scene.clone(true);normalizeModel(t,5.1+(i%2));t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}},'pinheiros');
  loadGLB('https://3d.verdagris.com/assets/race-car-green/model.glb',g=>{const v=g.scene;normalizeModel(v,.58);v.position.set(15,0,-12);v.rotation.y=-Math.PI/2;scene.add(v);assetStatus.vehicle=true},'carro esportivo verde');
@@ -134,7 +129,7 @@ document.querySelector('#run').onpointerup=stopRun;document.querySelector('#run'
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 stick.onpointerdown=e=>{stickTouch=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};
 stick.onpointermove=e=>{if(e.pointerId===stickTouch)moveStick(e)};
-function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),k=Math.min(1,46/(len||1));moveX=dx/46*k;moveY=dy/46*k;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+function moveStick(e){e.preventDefault();const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,radius=46,len=Math.hypot(dx,dy),dead=5,clamped=Math.min(radius,Math.max(0,len-dead)),scale=len>dead?clamped/(len||1)/radius:0;moveX=dx*scale;moveY=dy*scale;nub.style.transform='translate('+dx*(clamped/(len||1))+'px,'+dy*(clamped/(len||1))+'px')}
 function resetStick(){stickTouch=null;moveX=moveY=0;nub.style.transform=''}
 stick.onpointerup=resetStick;stick.onpointercancel=resetStick;
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38&&e.clientY>innerHeight*.55)return;lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
@@ -144,9 +139,9 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&on
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
-const speed=running?7.1:3.8;const desiredX=(Math.sin(yaw)*my+Math.cos(yaw)*mx)*speed,desiredZ=(-Math.cos(yaw)*my+Math.sin(yaw)*mx)*speed;
-const blend=1-Math.exp(-12*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
-if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
+const speed=running?5.2:2.6;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw),rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);const desiredX=(forwardX*my+rightX*mx)*speed,desiredZ=(forwardZ*my+rightZ*mx)*speed;
+const blend=1-Math.exp(-16*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
+if(mag<.035){velocityX*=Math.exp(-11*dt);velocityZ*=Math.exp(-11*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
 player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
