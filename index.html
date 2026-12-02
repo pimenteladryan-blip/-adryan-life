@@ -20,7 +20,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),W=960,H=540;
-const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=bracos-v11';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg';
+const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=oldmoney-v12';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg';
 const world=5000,ground=438;
 const hero={x:100,y:ground-82,w:42,h:82,vx:0,vy:0,ground:true,face:1,attack:0,power:0};
 const platforms=[{x:470,y:360,w:170,h:18},{x:820,y:315,w:155,h:18},{x:1190,y:365,w:180,h:18},{x:1590,y:330,w:190,h:18},{x:2060,y:365,w:170,h:18},{x:2540,y:315,w:190,h:18},{x:3090,y:355,w:180,h:18},{x:3650,y:315,w:190,h:18},{x:4230,y:360,w:200,h:18}];
