@@ -81,11 +81,41 @@ const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length),crowns=
 positions.forEach((p,i)=>{dummy.position.set(p.x,1.05*p.s,p.z);dummy.scale.setScalar(p.s);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,2.55*p.s,p.z);dummy.scale.set(1.25*p.s,1.55*p.s,1.2*p.s);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);worldColliders.push({x:p.x,z:p.z,r:.62*p.s})});
 trunks.castShadow=true;crowns.castShadow=true;trunks.receiveShadow=true;crowns.receiveShadow=true;scene.add(trunks,crowns);cameraBlockers.push(trunks);
 }addInstancedVegetation();
-// Football ground and school
-const pitch=ground(48,30,mat(0x397c4e),-61,43,-.045);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
-line(-61,28,48,.12);line(-61,58,48,.12);line(-85,43,.12,30);line(-37,43,.12,30);line(-61,43,.12,30);const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.95,48),lineMat);circle.rotation.x=-Math.PI/2;circle.position.set(-61,.04,43);scene.add(circle);
-box(1,.1,8,white,-84.5,.1,43,false);box(1,.1,8,white,-37.5,.1,43,false);box(5,3,.5,white,-85,1.5,43);box(5,3,.5,white,-37,1.5,43);
-building(-61,67,27,13,9,0xe7dfc9,'');const sign=box(12,1,.35,mat(0x236a4b),-61,8,60,false);
+// Campo de futebol completo: gramado em faixas, marcações, áreas e traves com rede.
+const pitchX=-61,pitchZ=43,pitchW=72,pitchD=46,halfW=pitchW/2,halfD=pitchD/2;
+ground(pitchW+3,pitchD+3,mat(0x263d32),pitchX,pitchZ,-.052);
+ground(pitchW,pitchD,mat(0x347b43),pitchX,pitchZ,-.041);
+const turfA=mat(0x3d8c4b),turfB=mat(0x347b43);
+for(let i=0;i<8;i++){const stripeW=pitchW/8;ground(stripeW,pitchD,i%2?turfA:turfB,pitchX-halfW+stripeW*(i+.5),pitchZ,-.034)}
+const lineMat=mat(0xf4f5e9,.7);
+function fieldLine(x,z,w,d){box(w,.045,d,lineMat,x,.015,z,false)}
+fieldLine(pitchX,pitchZ-halfD,pitchW,.14);fieldLine(pitchX,pitchZ+halfD,pitchW,.14);
+fieldLine(pitchX-halfW,pitchZ,.14,pitchD);fieldLine(pitchX+halfW,pitchZ,.14,pitchD);
+fieldLine(pitchX,pitchZ,pitchW,.14);
+const centerCircle=new THREE.Mesh(new THREE.RingGeometry(4.45,4.58,64),lineMat);centerCircle.rotation.x=-Math.PI/2;centerCircle.position.set(pitchX,.045,pitchZ);scene.add(centerCircle);
+const centerSpot=new THREE.Mesh(new THREE.CircleGeometry(.16,20),lineMat);centerSpot.rotation.x=-Math.PI/2;centerSpot.position.set(pitchX,.048,pitchZ);scene.add(centerSpot);
+const spotMat=new THREE.MeshBasicMaterial({color:0xf4f5e9});
+for(const side of [-1,1]){
+ const goalX=pitchX+side*(halfW-.15);
+ fieldLine(pitchX+side*(halfW-10),pitchZ,.14,25);
+ fieldLine(pitchX+side*(halfW-10),pitchZ-12.5,20,.14);fieldLine(pitchX+side*(halfW-10),pitchZ+12.5,20,.14);
+ fieldLine(pitchX+side*(halfW-5),pitchZ,10,.14);fieldLine(pitchX+side*(halfW-5),pitchZ-6.5,10,.14);fieldLine(pitchX+side*(halfW-5),pitchZ+6.5,10,.14);
+ const penaltySpot=new THREE.Mesh(new THREE.CircleGeometry(.16,16),spotMat);penaltySpot.rotation.x=-Math.PI/2;penaltySpot.position.set(pitchX+side*(halfW-7),.05,pitchZ);scene.add(penaltySpot);
+ const postMat=mat(0xf5f4ec,.48);
+ for(const dz of [-3.66,3.66])box(.2,2.44,.2,postMat,goalX,1.22,pitchZ+dz);
+ box(.2,.2,7.52,postMat,goalX,2.44,pitchZ);
+ const netMat=new THREE.LineBasicMaterial({color:0xdde6df,transparent:true,opacity:.55}),netX=goalX+side*2.1;
+ for(let j=0;j<=8;j++){const zz=pitchZ-3.66+j*.915,pts=[new THREE.Vector3(goalX,.08,zz),new THREE.Vector3(netX,.08,zz),new THREE.Vector3(netX,2.44,zz),new THREE.Vector3(goalX,2.44,zz)];scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),netMat))}
+ for(let j=0;j<=5;j++){const yy=.08+j*.472,pts=[new THREE.Vector3(goalX,yy,pitchZ-3.66),new THREE.Vector3(netX,yy,pitchZ-3.66),new THREE.Vector3(netX,yy,pitchZ+3.66),new THREE.Vector3(goalX,yy,pitchZ+3.66)];scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),netMat))}
+ for(const sx of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.4,8),postMat);pole.position.set(pitchX+sx*(halfW-.3),.7,pitchZ+side*(halfD-.3));scene.add(pole);box(.55,.28,.025,mat(0xf1d36b),pitchX+sx*(halfW-.3)+.25,1.22,pitchZ+side*(halfD-.3),false)}
+}
+for(const side of [-1,1]){
+ const benchZ=pitchZ+side*(halfD+4.1);
+ box(15,.18,.7,mat(0x315b48),pitchX,.9,benchZ);
+ for(let j=0;j<3;j++)box(15,.12,.12,mat(0xd7e1d8),pitchX,1.35+j*.34,benchZ+side*(.35+j*.28));
+ for(let j=0;j<6;j++)box(1.6,.22,.72,mat(j%2?0x315f9a:0xe7e9e5),pitchX-6.2+j*2.48,1.12,benchZ+side*.85);
+}
+building(-61,72,27,13,9,0xe7dfc9,'');const sign=box(12,1,.35,mat(0x236a4b),-61,8,65,false);
 function car(x,z,color){const c=box(3.8,1.1,1.9,mat(color,.5,.15),x,.85,z);box(2.1,.8,1.65,glass,x,1.55,z-.05);for(const wx of [-1.2,1.2])for(const wz of [-1,1]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),mat(0x20252a));wh.rotation.z=Math.PI/2;wh.position.set(x+wx,.45,z+wz*.72);scene.add(wh)}}
 car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
 /* NPCs locais: moradores caminhando em pequenos trajetos, com ciclo de pernas e braços. */
@@ -364,8 +394,8 @@ function drawMiniMap(){const c=mapCtx;c.clearRect(0,0,256,256);c.fillStyle='#789
 function updateCamera(target,desired){const dir=desired.clone().sub(target),distance=dir.length();cameraRay.set(target,dir.normalize());cameraRay.far=distance;const hits=cameraRay.intersectObjects(cameraBlockers,false);let safeDistance=distance;if(hits.length)safeDistance=Math.max(1.2,hits[0].distance-.35);const safe=target.clone().addScaledVector(dir.normalize(),safeDistance);camera.position.lerp(safe,1-Math.exp(-10*dtGlobal));camera.lookAt(target)}
 let dtGlobal=.016;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);dtGlobal=dt;updateWorld(dt);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
-const inputStrength=Math.min(1,mag),runningNow=running||inputStrength>.84,speed=runningNow?5.2:2.6;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const camForwardX=-Math.sin(yaw),camForwardZ=-Math.cos(yaw),camRightX=Math.cos(yaw),camRightZ=-Math.sin(yaw);const desiredX=(camForwardX*my+camRightX*mx)*speed*inputStrength,desiredZ=(camForwardZ*my+camRightZ*mx)*speed*inputStrength;
-const blend=1-Math.exp(-16*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
+const inputStrength=Math.min(1,mag),runningNow=running||inputStrength>.84,speed=runningNow?8.8:3.2;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const camForwardX=-Math.sin(yaw),camForwardZ=-Math.cos(yaw),camRightX=Math.cos(yaw),camRightZ=-Math.sin(yaw);const desiredX=(camForwardX*my+camRightX*mx)*speed*inputStrength,desiredZ=(camForwardZ*my+camRightZ*mx)*speed*inputStrength;
+const blend=1-Math.exp(-19*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
 if(mag<.035){velocityX*=Math.exp(-11*dt);velocityZ*=Math.exp(-11*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;let nextX=THREE.MathUtils.clamp(player.position.x+dx,-105,105),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-105,105);
 for(const c of worldColliders){if(c.r){const ox=nextX-c.x,oz=nextZ-c.z,d=Math.hypot(ox,oz),min=c.r+.38;if(d<min){const inv=1/(d||.001);nextX=c.x+ox*inv*min;nextZ=c.z+oz*inv*min}}else{const px=THREE.MathUtils.clamp(nextX,c.minX,c.maxX),pz=THREE.MathUtils.clamp(nextZ,c.minZ,c.maxZ),ox=nextX-px,oz=nextZ-pz,d=Math.hypot(ox,oz);if(d<.38){if(Math.abs(ox)>Math.abs(oz))nextX=px+Math.sign(ox||1)*.38;else nextZ=pz+Math.sign(oz||1)*.38}}}
