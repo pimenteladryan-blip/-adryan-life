@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.12 · ADRYAN GLB</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.13 · FRANKLIN 3D</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.12 · ADRYAN GLB</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.13 · FRANKLIN 3D</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><div id="mapHead"><span>MAPA DA CIDADE</span><button id="mapClose" aria-label="Fechar mapa">×</button></div><canvas id="miniMap" width="256" height="256"></canvas><div id="mapLegend"><span>🟢 Você</span><span>⚪ Bola</span><span>🔵 NPC</span></div></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump"><span class="actionIcon">↟</span><span class="actionLabel">PULAR</span></button><button class="action" id="talk"><span class="actionIcon">💬</span><span class="actionLabel">FALAR</span></button><button class="action" id="voice" aria-label="Conversar por microfone"><span class="actionIcon">🎙</span><span class="actionLabel">MIC</span></button><button class="action" id="kick"><span class="actionIcon">⚽</span><span class="actionLabel">CHUTAR</span></button><button class="action primary" id="run"><span class="actionIcon">⚡</span><span class="actionLabel">CORRER</span></button></div></div>
@@ -341,6 +341,40 @@ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.012),lipMat);mouth.p
 const hairFringe=new THREE.Mesh(new THREE.SphereGeometry(.205,24,14,0,Math.PI*2,.10,.28),hair);hairFringe.scale.set(1.02,.48,1);hairFringe.position.set(0,.105,-.025);headGroup.add(hairFringe);
 // Franja curta e ondulada, sem cachos grandes: silhueta mais próxima das fotos.
 for(let i=0;i<7;i++){const wave=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),hair);wave.scale.set(1.35,.42,.72);wave.position.set(-.135+i*.045,.175+Math.sin(i*1.15)*.009,-.055);headGroup.add(wave)}
+
+// Build 3.13: acabamento facial e cabelo em mechas, mantendo o personagem 3D leve para celular.
+const faceFront=-.185;
+const jaw=new THREE.Mesh(new THREE.SphereGeometry(.165,24,18),skin);
+jaw.scale.set(.91,.57,.82);jaw.position.set(0,-.105,-.045);headGroup.add(jaw);
+for(const sideSign of [-1,1]){
+ const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.027,16,12),mat(0xf2e9df,.55));
+ eyeWhite.scale.set(1.12,.72,.48);eyeWhite.position.set(sideSign*.064,.035,-.184);headGroup.add(eyeWhite);
+ const pupil=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),mat(0x211914,.35));
+ pupil.position.set(sideSign*.064,.035,-.199);headGroup.add(pupil);
+ const earInner=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),mat(0x704638,.8));
+ earInner.scale.set(.65,1,.45);earInner.position.set(sideSign*.195,-.018,-.018);headGroup.add(earInner);
+ const nostril=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),mat(0x593b32,.9));
+ nostril.position.set(sideSign*.018,-.045,-.222);headGroup.add(nostril);
+}
+const noseBridge=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),skin);
+noseBridge.scale.set(.68,1.65,.72);noseBridge.position.set(0,.005,-.195);headGroup.add(noseBridge);
+const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),lipMat);
+lowerLip.scale.set(1.4,.28,.35);lowerLip.position.set(0,-.119,-.19);headGroup.add(lowerLip);
+// Mechas curvas discretas para dar volume ondulado sem formar cachos grandes.
+for(let i=0;i<5;i++){
+ const curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-.16+i*.065,.145,-.105),
+  new THREE.Vector3(-.13+i*.065,.19,-.13),
+  new THREE.Vector3(-.10+i*.065,.18,-.15)
+ ]);
+ const strand=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.012,6,false),hair);
+ headGroup.add(strand);
+}
+// Costuras e painéis discretos na camisa.
+for(const sideSign of [-1,1]){
+ const seam=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.54,6),jerseyTrim);
+ seam.position.set(sideSign*.29,1.48,.02);seam.rotation.z=sideSign*.24;upperBody.add(seam);
+}
 // Camiseta com mangas, punhos, costuras e escudo discreto.
 for(const sideSign of [-1,1]){
  const sleeveBand=new THREE.Mesh(new THREE.CylinderGeometry(.126,.126,.045,12),jerseyTrim);sleeveBand.rotation.z=sideSign*-.18;sleeveBand.position.set(sideSign*.49,1.62,0);upperBody.add(sleeveBand);
@@ -372,7 +406,7 @@ function loadEnvironmentAssets(){
  fallbackVisual.visible=true;
  externalAvatar=null;
  assetStatus.character=true;
- document.querySelector('#credits').textContent='Protagonista: Adryan · modelo personalizado em evolução';
+ document.querySelector('#credits').textContent='Franklin: Adryan · modelo 3D personalizado Build 3.13';
 }
 
 loadEnvironmentAssets();
