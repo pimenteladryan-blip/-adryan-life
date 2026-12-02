@@ -34,7 +34,7 @@
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="crosshair"></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action primary" id="run">CORRER</button></div></div>
- <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div>
+ <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR · PERSONAGEM: VINISH.DEV (CC BY 4.0)</div>
 </div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -111,7 +111,7 @@ function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=
  loadGLB('https://models.vinish.dev/people/casual-man.glb',g=>{
   const model=g.scene;normalizeModel(model,1.79);model.rotation.y=Math.PI;player.add(model);fallbackVisual.visible=false;
   if(g.animations&&g.animations.length){avatarMixer=new THREE.AnimationMixer(model);const pick=re=>g.animations.find(a=>re.test(a.name));const idle=pick(/idle|stand/i)||g.animations[0],walk=pick(/walk|jog/i),run=pick(/sprint|run/i),jump=pick(/jump/i);avatarActions.idle=avatarMixer.clipAction(idle);if(walk)avatarActions.walk=avatarMixer.clipAction(walk);if(run)avatarActions.run=avatarMixer.clipAction(run);if(jump)avatarActions.jump=avatarMixer.clipAction(jump);playAvatarAction('idle')}
-  assetStatus.character=true;console.info('ADRYAN LIFE animações:',g.animations.map(a=>a.name));toast('Personagem 3D Kenney carregado!');
+  assetStatus.character=true;console.info('ADRYAN LIFE animações:',g.animations.map(a=>a.name));toast('Personagem 3D carregado!');
  },'personagem');
  loadGLB('https://3d.verdagris.com/assets/tree-oak/model.glb',g=>{for(const p of treePositions){const t=g.scene.clone(true);normalizeModel(t,3.2*p.s);t.position.set(p.x,0,p.z);scene.add(t)}assetStatus.trees=true},'carvalhos');
  loadGLB('https://3d.verdagris.com/assets/tree-pine/model.glb',g=>{for(let i=0;i<12;i++){const a=i*2.4,r=72+(i%3)*8,t=g.scene.clone(true);normalizeModel(t,5.1+(i%2));t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}},'pinheiros');
