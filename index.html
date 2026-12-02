@@ -30,7 +30,7 @@
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
 <div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 1 · PRIMEIROS PASSOS</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 2.5 · CONTROLES E AVATAR</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 2.6 · CENÁRIO PBR</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="crosshair"></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action primary" id="run">CORRER</button></div></div>
@@ -50,20 +50,34 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x64734e,2.1));
 const sun=new THREE.DirectionalLight(0xfff0d7,3.1);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const grass=mat(0x6d9b62),road=mat(0x343e47),side=mat(0xc4c3ad),white=mat(0xf2f0df),dark=mat(0x263746),green=mat(0x2f8056),glass= new THREE.MeshStandardMaterial({color:0x83c3d3,roughness:.25,metalness:.2});
+// Materiais PBR procedurais leves: albedo, normal e roughness gerados localmente.
+function surfaceMaps(base,variation){const n=128,cs=[document.createElement('canvas'),document.createElement('canvas'),document.createElement('canvas')];cs.forEach(c=>{c.width=n;c.height=n});const data=cs.map(c=>c.getContext('2d').createImageData(n,n));let seed=base[0]*65536+base[1]*256+base[2];const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const noise=new Float32Array(n*n);for(let i=0;i<noise.length;i++)noise[i]=rnd();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,v=noise[y*n+x],right=noise[y*n+(x+1)%n],down=noise[((y+1)%n)*n+x];for(let k=0;k<3;k++)data[0].data[i+k]=Math.max(0,Math.min(255,base[k]+(v-.5)*variation));data[0].data[i+3]=255;data[1].data[i]=128+(v-right)*24;data[1].data[i+1]=128+(v-down)*24;data[1].data[i+2]=250;data[1].data[i+3]=255;const q=190+v*60;data[2].data[i]=data[2].data[i+1]=data[2].data[i+2]=q;data[2].data[i+3]=255}cs.forEach((c,i)=>c.getContext('2d').putImageData(data[i],0,0));const tex=cs.map((c,i)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=i===0?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t});return {map:tex[0],normalMap:tex[1],roughnessMap:tex[2]}}
+const grassMaps=surfaceMaps([78,116,65],30),roadMaps=surfaceMaps([48,55,61],12);
+const grass=new THREE.MeshStandardMaterial({...grassMaps,roughness:.96}),road=new THREE.MeshStandardMaterial({...roadMaps,roughness:.94});
+grassMaps.map.repeat.set(34,34);grassMaps.normalMap.repeat.set(34,34);grassMaps.roughnessMap.repeat.set(34,34);roadMaps.map.repeat.set(24,24);roadMaps.normalMap.repeat.set(24,24);roadMaps.roughnessMap.repeat.set(24,24);
+const side=mat(0xc4c3ad),white=mat(0xf2f0df),dark=mat(0x263746),green=mat(0x2f8056),glass=new THREE.MeshStandardMaterial({color:0x83c3d3,roughness:.25,metalness:.2});
 function box(w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
 function ground(w,d,material,x=0,z=0,y=-.12){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
 // Camadas separadas: evita superfícies coplanares piscando (z-fighting) no celular.
-ground(260,260,grass,0,0,-.18);
+function createTerrain(){const g=new THREE.PlaneGeometry(260,260,128,128);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,-.31+Math.sin(x*.055)*.045+Math.cos(z*.047)*.04+Math.sin((x+z)*.025)*.035)}g.computeVertexNormals();const m=new THREE.Mesh(g,grass);m.receiveShadow=true;scene.add(m)}createTerrain();
 ground(18,230,road,0,0,-.105);ground(230,16,road,0,0,-.105);
 ground(4,230,side,-11,0,-.055);ground(4,230,side,11,0,-.055);ground(230,4,side,0,-10,-.055);ground(230,4,side,0,10,-.055);
 for(let i=-105;i<=105;i+=10){box(.16,.025,1.2,mat(0xe5d9a5),0,.01,i,false);box(1.2,.025,.16,mat(0xe5d9a5),i,.012,0,false)}
 // Buildings around a walkable city block
-function building(x,z,w,d,h,color,label){const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
+function building(x,z,w,d,h,color,label){worldColliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65});const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
 building(-25,-23,17,16,13,0xd9d3c3,'');building(25,-25,20,15,17,0xe3d9c9,'');building(-29,25,17,18,11,0xd2dfd9,'');building(30,28,19,16,15,0xd5cbb9,'');building(-57,-8,15,20,20,0xabbec5,'');building(58,7,17,20,18,0xd5d2c8,'');
 building(-48,52,22,18,9,0xe2d8c7,'');building(48,-55,22,17,12,0xc8d6d1,'');
+const worldColliders=[];
 const treePositions=[];
 for(let i=0;i<34;i++){const a=i*2.399,r=31+(i%5)*7;treePositions.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:.9+(i%4)*.22})}
+function addInstancedVegetation(){
+const trunkGeo=new THREE.CylinderGeometry(.16,.23,2.1,7),leafGeo=new THREE.IcosahedronGeometry(1,1),trunkMat=mat(0x594332),leafMat=mat(0x315d39,.92),dummy=new THREE.Object3D();
+const positions=[];let seed=731;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<78;i++){const x=(rnd()-.5)*220,z=(rnd()-.5)*220;if(Math.abs(x)<15||Math.abs(z)<15)continue;if(x>-88&&x<-34&&z>24&&z<62)continue;if(Math.abs(x)<42&&Math.abs(z)<42)continue;positions.push({x,z,s:.78+rnd()*.8})}
+const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length),crowns=new THREE.InstancedMesh(leafGeo,leafMat,positions.length);
+positions.forEach((p,i)=>{dummy.position.set(p.x,1.05*p.s,p.z);dummy.scale.setScalar(p.s);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,2.55*p.s,p.z);dummy.scale.set(1.25*p.s,1.55*p.s,1.2*p.s);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);worldColliders.push({x:p.x,z:p.z,r:.62*p.s})});
+trunks.castShadow=true;crowns.castShadow=true;trunks.receiveShadow=true;crowns.receiveShadow=true;scene.add(trunks,crowns);
+}addInstancedVegetation();
 // Football ground and school
 const pitch=ground(48,30,mat(0x397c4e),-61,43,-.045);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
 line(-61,28,48,.12);line(-61,58,48,.12);line(-85,43,.12,30);line(-37,43,.12,30);line(-61,43,.12,30);const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.95,48),lineMat);circle.rotation.x=-Math.PI/2;circle.position.set(-61,.04,43);scene.add(circle);
@@ -142,8 +156,9 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 const speed=running?5.2:2.6;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const camForwardX=-Math.sin(yaw),camForwardZ=-Math.cos(yaw),camRightX=Math.cos(yaw),camRightZ=-Math.sin(yaw);const desiredX=(camForwardX*my+camRightX*mx)*speed,desiredZ=(camForwardZ*my+camRightZ*mx)*speed;
 const blend=1-Math.exp(-16*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
 if(mag<.035){velocityX*=Math.exp(-11*dt);velocityZ*=Math.exp(-11*dt)}
-const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
-player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
+const dx=velocityX*dt,dz=velocityZ*dt;let nextX=THREE.MathUtils.clamp(player.position.x+dx,-105,105),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-105,105);
+for(const c of worldColliders){if(c.r){const ox=nextX-c.x,oz=nextZ-c.z,d=Math.hypot(ox,oz),min=c.r+.38;if(d<min){const inv=1/(d||.001);nextX=c.x+ox*inv*min;nextZ=c.z+oz*inv*min}}else{const px=THREE.MathUtils.clamp(nextX,c.minX,c.maxX),pz=THREE.MathUtils.clamp(nextZ,c.minZ,c.maxZ),ox=nextX-px,oz=nextZ-pz,d=Math.hypot(ox,oz);if(d<.38){if(Math.abs(ox)>Math.abs(oz))nextX=px+Math.sign(ox||1)*.38;else nextZ=pz+Math.sign(oz||1)*.38}}}
+player.position.x=nextX;player.position.z=nextZ;
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
 if(avatarMixer){avatarMixer.update(dt);playAvatarAction(!onGround&&avatarActions.jump?'jump':moving?(running?'run':'walk'):'idle')}
 
