@@ -14,7 +14,7 @@
 #controls{position:absolute;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;height:150px;display:flex;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
 #stick{touch-action:none;user-select:none;-webkit-user-select:none;width:116px;height:116px;border-radius:50%;border:1px solid #ffffff55;background:#122b3a55;position:relative;pointer-events:auto;backdrop-filter:blur(5px)}
 #nub{pointer-events:none;position:absolute;width:48px;height:48px;border-radius:50%;left:34px;top:34px;background:#eaf8f0aa;border:2px solid #fff;box-shadow:0 3px 12px #0004}
-.actions{display:grid;grid-template-columns:repeat(5,58px);gap:8px;align-items:end;pointer-events:auto}.action{width:58px;height:58px;border-radius:19px;border:1px solid #ffffff70;background:linear-gradient(145deg,#285064e8,#112c3be8);color:#fff;font-weight:900;font-size:10px;letter-spacing:.035em;backdrop-filter:blur(12px);box-shadow:0 7px 18px #07172266, inset 0 1px #ffffff25;transition:transform .12s,filter .12s}.action.primary{width:66px;height:66px;border-radius:22px;background:linear-gradient(145deg,#45ad78,#17613f);border:1px solid #c3f4d3;box-shadow:0 8px 22px #061d1688, inset 0 1px #ffffff55}#voice.listening{background:#a53b35ed;border-color:#ffd2ca;box-shadow:0 0 0 5px #ffaaa944;animation:voicePulse 1.1s infinite}@keyframes voicePulse{50%{filter:brightness(1.35)}}
+.actions{display:grid;grid-template-columns:repeat(5,58px);gap:8px;align-items:end;pointer-events:auto}.action{width:58px;height:58px;border-radius:18px;border:1px solid #ffffff75;background:linear-gradient(150deg,#315b70f2,#102c3ceF);color:#fff;font-weight:900;font-size:10px;letter-spacing:.035em;backdrop-filter:blur(12px);box-shadow:0 7px 18px #07172266,inset 0 1px #ffffff35;transition:transform .12s,filter .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;touch-action:none;user-select:none;-webkit-user-select:none}.actionIcon{font-size:19px;line-height:1.05;filter:drop-shadow(0 2px 3px #0005)}.actionLabel{font-size:9px;line-height:1.1;letter-spacing:.07em}.action.primary{width:66px;height:66px;border-radius:21px;background:linear-gradient(145deg,#53c987,#17613f);border:1px solid #c3f4d3;box-shadow:0 8px 22px #061d1688,inset 0 1px #ffffff55}.action.isHeld{transform:scale(.94);filter:brightness(1.25);box-shadow:0 0 0 4px #8ef0b855,0 8px 22px #061d1688}#voice.listening{background:#a53b35ed;border-color:#ffd2ca;box-shadow:0 0 0 5px #ffaaa944;animation:voicePulse 1.1s infinite}@keyframes voicePulse{50%{filter:brightness(1.35)}}
 #bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:9px;color:#e5f0f2;opacity:.8;white-space:nowrap}
 #credits{position:absolute;right:12px;bottom:8px;font-size:8px;color:#fff0df;opacity:.68;pointer-events:none;text-shadow:0 1px 4px #633}
 #toast{position:absolute;left:50%;bottom:175px;transform:translateX(-50%);background:#10212ddd;border:1px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:opacity .25s;white-space:nowrap}
@@ -29,12 +29,12 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.7 · MAPA E HUD</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.8 · NPC RIG + CONVERSA</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.7 · MAPA + NPCs</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.8 · PERSONAGENS + VOZ</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><div id="mapHead"><span>MAPA DA CIDADE</span><button id="mapClose" aria-label="Fechar mapa">×</button></div><canvas id="miniMap" width="256" height="256"></canvas><div id="mapLegend"><span>🟢 Você</span><span>⚪ Bola</span><span>🔵 NPC</span></div></div>
- <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action" id="talk">FALAR</button><button class="action" id="voice" aria-label="Conversar por microfone">MIC</button><button class="action" id="kick">CHUTAR</button><button class="action primary" id="run">CORRER</button></div></div>
+ <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump"><span class="actionIcon">↟</span><span class="actionLabel">PULAR</span></button><button class="action" id="talk"><span class="actionIcon">💬</span><span class="actionLabel">FALAR</span></button><button class="action" id="voice" aria-label="Conversar por microfone"><span class="actionIcon">🎙</span><span class="actionLabel">MIC</span></button><button class="action" id="kick"><span class="actionIcon">⚽</span><span class="actionLabel">CHUTAR</span></button><button class="action primary" id="run"><span class="actionIcon">⚡</span><span class="actionLabel">CORRER</span></button></div></div>
  <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div><div id="credits">Protagonista: Adryan · modelo GLB do projeto</div>
 </div>
 <script type="importmap">
@@ -93,26 +93,43 @@ const npcList=[];
 function createNPC(x,z,shirtColor,pantsColor,phase){
  const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
  const bodyMat=mat(shirtColor,.78),pantsMat=mat(pantsColor,.84),skinMat=mat(0x9a7055,.9),hairMat=mat(0x30251f,.9),shoeMat=mat(0x252b31,.72),detailMat=mat(0x17191c,.55);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.225,.48,8,12),bodyMat);torso.position.y=1.22;torso.castShadow=true;root.add(torso);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.13,10),skinMat);neck.position.y=1.62;root.add(neck);
- const headGroup=new THREE.Group();headGroup.position.set(0,1.82,0);root.add(headGroup);
+ const bones=[];
+ const bone=(name,parent,x,y,z)=>{const b=new THREE.Bone();b.name=name;b.position.set(x,y,z);(parent||root).add(b);bones.push(b);return b};
+ const pelvis=bone('Pelvis',root,0,.91,0);
+ const spine=bone('Spine',pelvis,0,.12,0);
+ const chest=bone('Chest',spine,0,.19,0);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.225,.48,8,12),bodyMat);torso.position.y=.10;torso.castShadow=true;chest.add(torso);
+ const neckBone=bone('Neck',chest,0,.35,0);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.13,10),skinMat);neck.position.y=.055;neckBone.add(neck);
+ const headBone=bone('Head',neckBone,0,.13,0);
+ const headGroup=new THREE.Group();headBone.add(headGroup);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),skinMat);head.scale.set(.94,1.08,.94);head.castShadow=true;headGroup.add(head);
  const hair=new THREE.Mesh(new THREE.SphereGeometry(.166,18,12,0,Math.PI*2,0,Math.PI*.58),hairMat);hair.position.y=.035;headGroup.add(hair);
  const nose=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),skinMat);nose.position.set(0,-.005,-.151);nose.scale.set(.8,1,1.2);headGroup.add(nose);
  for(const eyeSide of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),detailMat);eye.position.set(eyeSide*.052,.025,-.145);headGroup.add(eye)}
  const limbs=[];
  for(const side of [-1,1]){
-  const leg=new THREE.Group();leg.position.set(side*.12,.88,0);root.add(leg);
-  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.083,.29,6,9),pantsMat);thigh.position.y=-.19;leg.add(thigh);
-  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.057,.22,5,8),pantsMat);shin.position.y=-.39;leg.add(shin);
-  const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.105,.27),shoeMat);foot.position.set(0,-.52,-.075);leg.add(foot);
-  const arm=new THREE.Group();arm.position.set(side*.27,1.48,0);root.add(arm);
-  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.078,.25,6,9),bodyMat);sleeve.position.y=-.15;arm.add(sleeve);
-  const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.052,.22,5,8),skinMat);forearm.position.y=-.37;arm.add(forearm);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.052,9,8),skinMat);hand.position.y=-.51;arm.add(hand);
-  limbs.push({leg,arm,side});
+  const hip=bone(side<0?'LeftHip':'RightHip',pelvis,side*.12,-.03,0);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.083,.29,6,9),pantsMat);thigh.position.y=-.19;hip.add(thigh);
+  const knee=bone(side<0?'LeftKnee':'RightKnee',hip,0,-.39,0);
+  const kneeCap=new THREE.Mesh(new THREE.SphereGeometry(.064,10,8),pantsMat);kneeCap.position.y=-.005;knee.add(kneeCap);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.057,.22,5,8),pantsMat);shin.position.y=-.19;knee.add(shin);
+  const ankle=bone(side<0?'LeftAnkle':'RightAnkle',knee,0,-.39,0);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.105,.27),shoeMat);foot.position.set(0,-.045,-.075);ankle.add(foot);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.165,.025,.275),detailMat);sole.position.set(0,-.095,-.075);ankle.add(sole);
+  const shoulder=bone(side<0?'LeftShoulder':'RightShoulder',chest,side*.27,.22,0);
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.078,.25,6,9),bodyMat);sleeve.position.y=-.13;shoulder.add(sleeve);
+  const elbow=bone(side<0?'LeftElbow':'RightElbow',shoulder,0,-.29,0);
+  const elbowJoint=new THREE.Mesh(new THREE.SphereGeometry(.052,9,8),skinMat);elbowJoint.position.y=-.01;elbow.add(elbowJoint);
+  const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.052,.22,5,8),skinMat);forearm.position.y=-.14;elbow.add(forearm);
+  const wrist=bone(side<0?'LeftWrist':'RightWrist',elbow,0,-.29,0);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.052,9,8),skinMat);hand.position.y=-.035;wrist.add(hand);
+  for(let f=0;f<3;f++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.045,3,5),skinMat);finger.position.set((f-1)*.022,-.075,-.018);wrist.add(finger)}
+  limbs.push({leg:hip,arm:shoulder,knee,elbow,ankle,side});
  }
- npcList.push({root,limbs,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9,state:'wander',stateTimer:0,chatCount:0,lastGreeting:-99,personality:phase%3,walkBlend:0,headGroup,homeX:x,homeZ:z});
+ const skeleton=new THREE.Skeleton(bones);
+ root.userData.rig={skeleton,pelvis,spine,chest,headBone};
+ npcList.push({root,limbs,bones,skeleton,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9,state:'wander',stateTimer:0,chatCount:0,lastGreeting:-99,personality:phase%3,walkBlend:0,headGroup,headBone,chest,spine,pelvis,homeX:x,homeZ:z,conversation:{lastTopic:'',lastUserText:'',turns:0}});
 }
 createNPC(-5,-15,0x3978b7,0x26384a,1);
 createNPC(14,16,0xc77c42,0x394a65,2);
@@ -138,18 +155,37 @@ function npcLine(n){
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let voiceRecognition=null,voiceActive=false;
 function npcVoiceReply(text,n){
- const q=text.toLocaleLowerCase("pt-BR");let answer;
- if(/\b(oi|olá|e aí|salve|bom dia|boa tarde|boa noite)\b/.test(q)) answer="E aí! Tudo tranquilo por aqui. Como você tá?";
- else if(/\b(nome|quem é você)\b/.test(q)) answer="Sou um dos moradores dessa cidade. Gosto de caminhar por aqui no fim da tarde.";
- else if(/\b(futebol|bola|jogar|campo|treino)\b/.test(q)) answer="Também curto futebol! O campo fica por perto. Quem sabe a gente se encontra por lá.";
- else if(/\b(cidade|lugar|onde|rua|escola)\b/.test(q)) answer="Essa região tem bastante coisa pra explorar. Dá uma volta e você vai encontrar novos lugares.";
- else if(/\b(tchau|falou|até|valeu)\b/.test(q)) answer="Falou! Foi bom trocar essa ideia com você. Até mais!";
- else if(/\b(idade|quantos anos)\b/.test(q)) answer="Por aqui o tempo passa diferente! Ainda tenho muita história pra contar.";
- else if(/\b(obrigad|valeu)\b/.test(q)) answer="Imagina! Quando quiser conversar, é só chegar.";
- else answer=["Entendi! Me conta mais sobre isso.","Interessante. O que você acha disso?","Pode crer! Nunca tinha pensado por esse lado.","Tô acompanhando. Continua, quero saber mais."][Math.floor(Math.random()*4)];
- const panel=document.querySelector("#dialogue");panel.querySelector("b").textContent="VOCÊ: "+text.slice(0,54);panel.querySelector("span").textContent=answer;panel.classList.add("show");dialogueUntil=clock.elapsedTime+10;
+ const raw=text.trim(),q=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const mem=n.conversation||(n.conversation={lastTopic:'',lastUserText:'',turns:0});mem.turns++;
+ const pick=a=>a[(mem.turns+n.personality)%a.length];
+ const topicMatch=q.match(/(?:sobre|de|do|da|com|jogar|gosto de|curto|prefiro|quero|sou|estou|tenho)\\s+([a-z0-9 ]{2,35})/i);
+ const topic=topicMatch?topicMatch[1].trim().split(/\\s+/).slice(0,4).join(' '):'';
+ let answer='';
+ if(/\\b(tchau|falou|ate mais|vou nessa|preciso ir)\\b/.test(q)) answer=pick(["Fechou! Gostei de conversar com você. Até a próxima!","Vai lá! Depois a gente continua esse papo.","Falou! Boa caminhada e aparece mais vezes."]);
+ else if(/\\b(oi|ola|e ai|salve|bom dia|boa tarde|boa noite)\\b/.test(q)) answer=pick(["E aí! Bom te ver por aqui. Como tá seu dia?","Salve! Tava aqui aproveitando o fim de tarde. E você?","Opa! Tudo tranquilo? O que você anda fazendo?"]);
+ else if(/\\b(quem e voce|qual seu nome|seu nome)\\b/.test(q)) answer=pick(["Pode me chamar de Rafa. Sou daqui da cidade. E você, como se chama?","Sou um morador daqui! Ainda não escolhi um apelido oficial. Como você se chama?","Eu sou daqui mesmo, gosto de caminhar e trocar ideia com o pessoal."]);
+ else if(/\\b(meu nome e|me chamo|pode me chamar de)\\b/.test(q)){const name=raw.match(/(?:meu nome é|me chamo|pode me chamar de)\\s+([\\p{L}]+)/iu)?.[1];answer=name?("Prazer, "+name+"! Vou tentar lembrar de você."): "Prazer em conhecer você!";}
+ else if(/\\b(quantos anos|sua idade|idade)\\b/.test(q)) answer="Não tenho uma idade de verdade, sou um personagem dessa cidade. Mas posso trocar ideia sobre qualquer assunto por aqui.";
+ else if(/\\b(futebol|bola|jogar|campo|treino|time|gol|goleiro|zagueiro)\\b/.test(q)){
+   mem.lastTopic='futebol';answer=/\\b(qual|voce joga|você joga|gosta)\\b/.test(q)?pick(["Curto futebol sim! E você, joga em qual posição?","Gosto de acompanhar uma partida. Qual time você acompanha?","Futebol sempre rende assunto. Você prefere jogar ou assistir?"]):pick(["Você falou de "+(topic||"futebol")+". Qual é a parte que mais curte?","Boa! E como começou seu interesse por futebol?","Sério? Conta mais, quero entender seu ponto de vista."]);
+ }
+ else if(/\\b(escola|aula|professor|prova|estudar)\\b/.test(q)){mem.lastTopic='escola';answer=pick(["Como estão as coisas na escola? Tem alguma matéria mais legal?","Rotina de estudo pode ser puxada. Qual assunto vocês estão vendo?","E aí, tá curtindo as aulas ou contando os minutos pro intervalo?"])}
+ else if(/\\b(jogo|game|videogame|gta|minecraft)\\b/.test(q)){mem.lastTopic='jogos';answer=pick(["Também acho jogos um assunto bom! Qual você está jogando ultimamente?","Você curte mais mundo aberto ou jogos de futebol?","O que faz um jogo ser realmente bom pra você?"])}
+ else if(/\\b(cidade|lugar|onde|rua|escola|mapa)\\b/.test(q)){mem.lastTopic='cidade';answer="Essa cidade ainda tem bastante canto pra explorar. Você já encontrou o campo e a escola no mapa?";}
+ else if(/\\b(obrigad|valeu)\\b/.test(q)) answer="Imagina! Tamo junto. Quer continuar falando sobre o quê?";
+ else if(/\\b(sim|nao|tambem|também|acho que sim|acho que nao)\\b/.test(q)&&mem.lastTopic) answer=pick(["Entendi! Então me conta um pouco mais sobre "+mem.lastTopic+".","Pode crer. O que você mais gosta nessa parte?","Boa, quero saber sua opinião completa."]);
+ else if(/\\b(porque|por que|como assim|o que|qual|quando|onde|quem|voce acha|você acha)\\b/.test(q)) answer=pick(["Boa pergunta. Eu vejo assim: depende da situação. O que você pensa sobre isso?","Não tenho certeza, mas quero entender seu raciocínio. O que te fez perguntar?","Essa é interessante. Você já tem alguma ideia da resposta?"]);
+ else if(/\\b(eu gosto|eu curto|eu prefiro|eu sou|eu jogo|eu tenho|eu moro|eu estou|eu to|eu tô|eu quero|eu acho|meu sonho|minha)\\b/.test(q)){
+   mem.lastTopic=topic||mem.lastTopic||'isso';answer=topic?pick(["Então você curte "+topic+"! Como começou?","Legal saber que "+topic+" faz parte do seu dia. Me conta mais.","Entendi: "+topic+". E o que você mais gosta nisso?"]):pick(["Entendi! Por que isso é importante pra você?","Sério? Conta mais um pouco sobre isso.","E como você se sente em relação a isso?"]);
+ }
+ else if(q.endsWith("?")) answer=pick(["Não sei te responder com certeza, mas posso pensar nisso com você. O que você acha?","Boa pergunta! Você quer saber minha opinião ou quer explorar isso junto?","Interessante. O que te fez pensar nisso?"]);
+ else {const words=raw.replace(/[^\\p{L}\\p{N} ]/gu,'').split(/\\s+/).filter(w=>w.length>3&&!['porque','muito','coisa','sobre','entao','tambem','aquela','aquilo'].includes(w.toLowerCase()));const keyword=words.slice(-3).join(' ');answer=keyword?pick(["Você comentou '"+keyword+"'. O que aconteceu exatamente?","Quero entender melhor essa parte de '"+keyword+"'. Me explica?","E qual é sua opinião sobre '"+keyword+"'?"]):"Tô ouvindo. Explica um pouco mais pra eu entender o que você quis dizer.";}
+ mem.lastUserText=raw;
+ const panel=document.querySelector("#dialogue");panel.querySelector("b").textContent="VOCÊ: "+raw.slice(0,54);panel.querySelector("span").textContent=answer;panel.classList.add("show");dialogueUntil=clock.elapsedTime+12;
  n.state="chat";n.root.rotation.y=Math.atan2(player.position.x-n.root.position.x,player.position.z-n.root.position.z);
- if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(answer);utterance.lang="pt-BR";utterance.rate=.96;utterance.pitch=n.personality===0?1.02:n.personality===1?.92:1.08;const voices=window.speechSynthesis.getVoices();const pt=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt-br"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));if(pt)utterance.voice=pt;window.speechSynthesis.speak(utterance)}
+ // Reações corporais enquanto conversa: olhar, aceno e pequenos gestos.
+ n.headBone.rotation.y=.12*(n.personality-1);n.limbs.forEach((l,i)=>{l.arm.rotation.x=-.42;l.elbow.rotation.x=-.3;l.arm.rotation.z=l.side*.12});
+ if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(answer);utterance.lang="pt-BR";utterance.rate=.94;utterance.pitch=n.personality===0?1.02:n.personality===1?.92:1.08;const voices=window.speechSynthesis.getVoices();const pt=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt-br"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));if(pt)utterance.voice=pt;window.speechSynthesis.speak(utterance)}
 }
 function startVoiceChat(){
  if(!nearbyNPC){toast("Chegue perto de um personagem antes de usar o microfone.");return}
@@ -195,7 +231,17 @@ function updateNPCs(dt,time){
   if(Math.hypot(faceX,faceZ)>.01){const wanted=Math.atan2(-faceX,-faceZ),diff=Math.atan2(Math.sin(wanted-n.root.rotation.y),Math.cos(wanted-n.root.rotation.y));n.root.rotation.y+=diff*(1-Math.exp(-7*dt))}
   const moving=n.state==="wander"||(n.state==="notice"&&dist>3.25);
   const gait=moving?Math.sin(time*6+n.phase)*.42:Math.sin(time*1.6+n.phase)*.035;
-  for(const l of n.limbs){l.leg.rotation.x=moving?gait*l.side:0;l.arm.rotation.x=moving?-gait*l.side*.75:(l.side*.06);}
+  n.pelvis.position.y=.91+(moving?Math.abs(gait)*.025:Math.sin(time*1.8+n.phase)*.008);
+  n.spine.rotation.z=moving?Math.sin(time*3+n.phase)*.025:Math.sin(time*1.1+n.phase)*.012;
+  n.chest.rotation.x=moving?-.035:Math.sin(time*1.3+n.phase)*.012;
+  for(const l of n.limbs){
+   l.leg.rotation.x=moving?gait*l.side:0;
+   l.knee.rotation.x=moving?Math.max(0,-gait*l.side)*.72:0;
+   l.ankle.rotation.x=moving?-l.leg.rotation.x*.22:0;
+   l.arm.rotation.x=moving?-gait*l.side*.72:(n.state==="chat"?-.38:l.side*.045);
+   l.arm.rotation.z=n.state==="chat"?l.side*.12:0;
+   l.elbow.rotation.x=moving?.12+Math.max(0,gait*l.side)*.35:(n.state==="chat"?-.28:.08);
+  }
   n.headGroup.rotation.y=Math.sin(time*1.1+n.phase)*.08+(n.state!=="wander"?Math.atan2(faceX,faceZ)*.16:0);
   n.headGroup.rotation.x=n.state==="chat"?-.045:Math.sin(time*1.4+n.phase)*.018;
  }
@@ -293,8 +339,7 @@ const mapPanel=document.querySelector('#mapPanel'),mapCtx=document.querySelector
 document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();if(onGround){jumpV=7.2;onGround=false}};
 function kickBall(){const dx=ball.position.x-player.position.x,dz=ball.position.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){toast('Chegue mais perto da bola para chutar.');return}const dir=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));ballVX=dir.x*(running?13:10)+velocityX*.35;ballVZ=dir.z*(running?13:10)+velocityZ*.35;ballVY=4.2;missionComplete=true;missionStage=3;document.querySelector('#mission').innerHTML='<b>MISSÃO CONCLUÍDA · 03</b>Bom chute! Explore a cidade e volte a treinar.';toast('CHUTE!')}
 document.querySelector('#kick').onpointerdown=e=>{e.preventDefault();kickBall()};document.querySelector("#talk").onpointerdown=e=>{e.preventDefault();interactNPC()};
-document.querySelector('#run').onpointerdown=()=>{running=true;document.querySelector('#run').style.background='#2b9c65'};function stopRun(){running=false;document.querySelector('#run').style.background=''}
-document.querySelector('#run').onpointerup=stopRun;document.querySelector('#run').onpointercancel=stopRun;document.querySelector('#run').onpointerleave=stopRun;
+const runButton=document.querySelector("#run");runButton.onpointerdown=e=>{e.preventDefault();running=true;runButton.classList.add("isHeld");try{runButton.setPointerCapture(e.pointerId)}catch(err){}};function stopRun(){running=false;runButton.classList.remove("isHeld")}runButton.onpointerup=stopRun;runButton.onpointercancel=stopRun;runButton.onlostpointercapture=stopRun;runButton.oncontextmenu=e=>e.preventDefault();
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 stick.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(stickTouch!==null)return;stickTouch=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===stickTouch){e.preventDefault();moveStick(e)}});
