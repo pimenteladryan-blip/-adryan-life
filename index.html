@@ -282,6 +282,33 @@ function makeLeg(x){const hip=new THREE.Group();hip.position.set(x,.99,0);fallba
 const legL=makeLeg(-.205),legR=makeLeg(.205);
 function makeArm(x,sign){const shoulder=new THREE.Group();shoulder.position.set(x,1.81,0);shoulder.rotation.z=sign*.12;fallbackVisual.add(shoulder);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.27,7,10),shirt);sleeve.position.y=-.16;shoulder.add(sleeve);const elbow=new THREE.Group();elbow.position.y=-.34;shoulder.add(elbow);const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.34,7,10),skin);forearm.position.y=-.19;forearm.castShadow=true;elbow.add(forearm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),skin);hand.position.y=-.39;elbow.add(hand);return {shoulder,elbow}}
 const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
+
+/* ADRYAN 3D: avatar procedural autoral, sem depender de arquivo externo. */
+fallbackVisual.scale.setScalar(.84);
+const faceLight=mat(0x2b1712,.8), browMat=mat(0x241a16,.9), lipMat=mat(0x704638,.8);
+for(const sideSign of [-1,1]){
+ const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.065,3,7),browMat);brow.position.set(sideSign*.064,.078,-.174);brow.rotation.z=sideSign*-.12;headGroup.add(brow);
+ const iris=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),faceLight);iris.position.set(sideSign*.065,.035,-.194);headGroup.add(iris);
+ const cheek=new THREE.Mesh(new THREE.SphereGeometry(.043,10,8),skin);cheek.scale.set(1,.55,.42);cheek.position.set(sideSign*.105,-.045,-.145);headGroup.add(cheek);
+}
+const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.012),lipMat);mouth.position.set(0,-.105,-.185);headGroup.add(mouth);
+const hairFringe=new THREE.Mesh(new THREE.SphereGeometry(.205,20,12,0,Math.PI*2,.15,.34),hair);hairFringe.scale.set(1.03,.58,1);hairFringe.position.set(0,.105,-.025);headGroup.add(hairFringe);
+for(let i=0;i<5;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),hair);curl.scale.set(1,.55,.75);curl.position.set(-.14+i*.07,.19+Math.sin(i*1.7)*.018,-.015);headGroup.add(curl)}
+// Camiseta com mangas, punhos, costuras e escudo discreto.
+for(const sideSign of [-1,1]){
+ const sleeveBand=new THREE.Mesh(new THREE.CylinderGeometry(.126,.126,.045,12),jerseyTrim);sleeveBand.rotation.z=sideSign*-.18;sleeveBand.position.set(sideSign*.49,1.62,0);upperBody.add(sleeveBand);
+}
+const crest=new THREE.Mesh(new THREE.CircleGeometry(.055,6),jerseyTrim);crest.position.set(-.19,1.68,-.235);crest.rotation.y=0;upperBody.add(crest);
+const shortsWaist=new THREE.Mesh(new THREE.CylinderGeometry(.235,.245,.12,16),shorts);shortsWaist.position.y=1.02;fallbackVisual.add(shortsWaist);
+function addSockStripe(leg){const band=new THREE.Mesh(new THREE.CylinderGeometry(.108,.108,.035,12),jerseyTrim);band.position.y=-.055;leg.knee.add(band)}
+addSockStripe(legL);addSockStripe(legR);
+function addShoeDetails(leg){const sole=new THREE.Mesh(new THREE.BoxGeometry(.255,.035,.405),mat(0x30353a,.8));sole.position.set(0,-.092,-.12);leg.ankle.add(sole);const tongue=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.12),jerseyTrim);tongue.position.set(0,.025,-.2);leg.ankle.add(tongue)}
+addShoeDetails(legL);addShoeDetails(legR);
+function addFingers(arm){for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.055,3,6),skin);f.position.set(-.052+i*.034,-.46,-.005);arm.elbow.add(f)}const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.045,3,6),skin);thumb.position.set(-.09,-.405,-.015);thumb.rotation.z=-.6;arm.elbow.add(thumb)}
+addFingers(armL);addFingers(armR);
+// Relógio esportivo e detalhes de chuteira.
+const wristBand=new THREE.Mesh(new THREE.TorusGeometry(.087,.012,6,12),mat(0x20272b,.55));wristBand.position.set(0,-.34,0);armR.elbow.add(wristBand);
+
 const assetStatus={character:false,trees:false,vehicle:false,props:false};
 let avatarMixer=null,avatarActions={},activeAvatarAction=null,externalAvatar=null;
 function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.idle||avatarActions.walk||Object.values(avatarActions)[0];if(!a)return;if(a!==activeAvatarAction){if(activeAvatarAction)activeAvatarAction.fadeOut(.2);a.reset().fadeIn(.2).play();activeAvatarAction=a}a.paused=false;a.timeScale=kind==='run'?1.08:kind==='walk'?.92:kind==='jump'?1:1;}
@@ -293,30 +320,9 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- // Protagonista próprio do projeto. O fallback procedural continua ativo até
- // o GLB terminar de carregar e suas animações serem preparadas.
- const humanUrl='./assets/adryan_personagem.glb';
- assetLoader.load(humanUrl,g=>{
-   try{
-     const root=g.scene;normalizeModel(root,1.96);root.position.set(0,0,0);root.rotation.y=Math.PI;
-     root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
-     player.add(root);externalAvatar=root;
-     if(g.animations&&g.animations.length){
-       avatarMixer=new THREE.AnimationMixer(root);
-       for(const clip of g.animations){
-         const name=clip.name.toLowerCase();
-         const key=name.includes('run')?'run':name.includes('walk')?'walk':name.includes('jump')?'jump':name.includes('idle')?'idle':name;
-         const action=avatarMixer.clipAction(clip);
-         if(key==='jump'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true}
-         else action.setLoop(THREE.LoopRepeat,Infinity);
-         avatarActions[key]=action;
-       }
-       if(avatarActions.idle){avatarActions.idle.play();activeAvatarAction=avatarActions.idle}
-     }
-     fallbackVisual.visible=false;assetStatus.character=true;
-     toast('Seu personagem foi carregado!');
-   }catch(err){console.warn('Falha ao preparar o protagonista GLB. Mantendo fallback.',err)}
- },undefined,err=>{console.warn('GLB do protagonista não encontrado em ./assets/adryan_personagem.glb. Mantendo personagem local.',err);toast('Modelo 3D próprio não encontrado. Usando personagem provisório.');});
+ // O protagonista agora é o modelo 3D procedural construído no próprio jogo.
+ // Não depende de GLB externo nem troca para um boneco genérico.
+ assetStatus.character=true;
 }
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
