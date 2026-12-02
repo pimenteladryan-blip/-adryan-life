@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.14 · FRANKLIN FACE FIX</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.15 · FRANKLIN REDESIGN</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.14 · FRANKLIN FACE FIX</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.15 · FRANKLIN REDESIGN</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><div id="mapHead"><span>MAPA DA CIDADE</span><button id="mapClose" aria-label="Fechar mapa">×</button></div><canvas id="miniMap" width="256" height="256"></canvas><div id="mapLegend"><span>🟢 Você</span><span>⚪ Bola</span><span>🔵 NPC</span></div></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump"><span class="actionIcon">↟</span><span class="actionLabel">PULAR</span></button><button class="action" id="talk"><span class="actionIcon">💬</span><span class="actionLabel">FALAR</span></button><button class="action" id="voice" aria-label="Conversar por microfone"><span class="actionIcon">🎙</span><span class="actionLabel">MIC</span></button><button class="action" id="kick"><span class="actionIcon">⚽</span><span class="actionLabel">CHUTAR</span></button><button class="action primary" id="run"><span class="actionIcon">⚡</span><span class="actionLabel">CORRER</span></button></div></div>
@@ -303,93 +303,79 @@ for(let i=-3;i<=3;i++){box(4.2,.035,.72,asphaltMark,-8.2,.035,i*1.15,false);box(
 function facadeDetail(x,z,w,h,color){const signMat=mat(color,.75);box(Math.min(w*.72,7),.58,.16,signMat,x,h*.58,z-.12,false);box(1.5,2.35,.12,mat(0x6a4935),x-w*.22,1.18,z-.15,false);box(2.2,.18,.75,mat(0x9b6748),x,3.05,z-w*.5-.55,false);for(let k=-1;k<=1;k++){box(.08,1.4,.1,dark,x+k*2.1,4.4,z-w*.5-.08,false)}}
 facadeDetail(-25,-23,17,13,0x2f795b);facadeDetail(25,-25,20,17,0x9a6345);facadeDetail(-29,25,17,11,0x567b91);facadeDetail(30,28,19,15,0x4b775e);
 
-// Avatar personalizado ADRYAN: porte alto/atlético, cabelo escuro curto e uniforme de futebol.
+// ADRYAN / FRANKLIN Build 3.15: corpo humano estilizado com volumes contínuos.
 const player=new THREE.Group();scene.add(player);
-const fallbackVisual=new THREE.Group();player.add(fallbackVisual);const upperBody=new THREE.Group();fallbackVisual.add(upperBody);
-const skin=mat(0x986747,.88),shirt=mat(0x176a3a,.72),shorts=mat(0x172633,.8),shoe=mat(0xf0eee6,.65),hair=mat(0x17191d,.9),sock=mat(0xf0eee6,.8);
-const jerseyTrim=mat(0xe7edf0,.65);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.72,12,24),shirt);torso.scale.set(1.12,1,0.78);torso.position.y=1.43;torso.castShadow=true;upperBody.add(torso);
-const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.2,12),skin);neck.position.y=1.91;upperBody.add(neck);
-const headGroup=new THREE.Group();headGroup.position.y=2.12;upperBody.add(headGroup);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.205,32,24),skin);head.scale.set(.94,1.12,.92);head.castShadow=true;headGroup.add(head);
-const haircap=new THREE.Mesh(new THREE.SphereGeometry(.215,24,14,0,Math.PI*2,0,Math.PI*.53),hair);haircap.position.y=.045;headGroup.add(haircap);
-const hairBack=new THREE.Mesh(new THREE.SphereGeometry(.20,18,12,0,Math.PI*2,.4,1.25),hair);hairBack.position.set(0,-.02,.035);headGroup.add(hairBack);
-for(const sideSign of [-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),skin);ear.position.set(sideSign*.185,-.015,0);headGroup.add(ear)}
-const nose=new THREE.Mesh(new THREE.SphereGeometry(.036,12,10),skin);nose.scale.set(.7,.8,1);nose.position.set(0,-.015,-.19);headGroup.add(nose);
-const eyeMat=mat(0x171717,.45);for(const sideSign of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),eyeMat);eye.position.set(sideSign*.065,.035,-.178);headGroup.add(eye)}
-// Detalhes do uniforme: gola, faixas nos ombros e número 8 nas costas.
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,20),jerseyTrim);collar.position.y=1.83;collar.rotation.x=Math.PI/2;upperBody.add(collar);
-for(const sideSign of [-1,1]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.34,.035),jerseyTrim);stripe.position.set(sideSign*.405,1.77,-.015);stripe.rotation.z=sideSign*-.22;upperBody.add(stripe)}
-const numberCanvas=document.createElement('canvas');numberCanvas.width=256;numberCanvas.height=256;
-const nctx=numberCanvas.getContext('2d');nctx.clearRect(0,0,128,128);nctx.fillStyle='#f4f6f7';nctx.font='bold 112px Arial';nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText('10',128,135);
-const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
-const numberMesh=new THREE.Mesh(new THREE.PlaneGeometry(.38,.42),new THREE.MeshBasicMaterial({map:numberTexture,transparent:true,side:THREE.DoubleSide}));numberMesh.position.set(0,1.48,.255);upperBody.add(numberMesh);
-function makeLeg(x){const hip=new THREE.Group();hip.position.set(x,.99,0);fallbackVisual.add(hip);const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.39,10,20),shorts);thigh.position.y=-.245;thigh.castShadow=true;hip.add(thigh);const knee=new THREE.Group();knee.position.y=-.47;hip.add(knee);const calf=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.39,10,20),sock);calf.position.y=-.22;calf.castShadow=true;knee.add(calf);const ankle=new THREE.Group();ankle.position.y=-.43;knee.add(ankle);const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.39),shoe);foot.position.set(0,-.035,-.12);foot.castShadow=true;ankle.add(foot);return {hip,knee,ankle}}
-const legL=makeLeg(-.205),legR=makeLeg(.205);
-function makeArm(x,sign){const shoulder=new THREE.Group();shoulder.position.set(x,1.81,0);shoulder.rotation.z=sign*.12;fallbackVisual.add(shoulder);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.27,10,18),shirt);sleeve.position.y=-.16;shoulder.add(sleeve);const elbow=new THREE.Group();elbow.position.y=-.34;shoulder.add(elbow);const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.34,10,18),skin);forearm.position.y=-.19;forearm.castShadow=true;elbow.add(forearm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),skin);hand.position.y=-.39;elbow.add(hand);return {shoulder,elbow}}
-const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
-
-/* ADRYAN 3D: avatar procedural autoral, sem depender de arquivo externo. */
-fallbackVisual.scale.setScalar(.84);
-const faceLight=mat(0x2b1712,.8), browMat=mat(0x241a16,.9), lipMat=mat(0x704638,.8);
-for(const sideSign of [-1,1]){
- const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.065,3,7),browMat);brow.position.set(sideSign*.064,.078,-.174);brow.rotation.z=sideSign*-.12;headGroup.add(brow);
- const iris=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),faceLight);iris.position.set(sideSign*.065,.035,-.194);headGroup.add(iris);
- const cheek=new THREE.Mesh(new THREE.SphereGeometry(.043,10,8),skin);cheek.scale.set(1,.55,.42);cheek.position.set(sideSign*.105,-.045,-.145);headGroup.add(cheek);
+const fallbackVisual=new THREE.Group();player.add(fallbackVisual);
+const upperBody=new THREE.Group();fallbackVisual.add(upperBody);
+const skin=mat(0x986747,.82),shirt=mat(0x176a3a,.78),shorts=mat(0x172633,.82),shoe=mat(0xe9e9e4,.62),hair=mat(0x17191d,.92),sock=mat(0xe8e9e6,.82);
+const jerseyTrim=mat(0xdce5df,.62),darkSkin=mat(0x754a36,.9),eyeMat=mat(0x17120f,.35),lipMat=mat(0x75463d,.8);
+function ellipsoid(parent,material,pos,scale,detail=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,detail,Math.max(12,Math.floor(detail*.7))),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function tapered(parent,top,bottom,height,material,y){const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,20,1,false),material);m.position.y=y;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function limbJoint(parent,material,pos,r){return ellipsoid(parent,material,pos,[r,r,r],18)}
+// Tronco em perfil anatômico, ombros largos, cintura definida e volume suave.
+const torsoGeo=new THREE.LatheGeometry([
+ new THREE.Vector2(.205,-.48),new THREE.Vector2(.235,-.38),new THREE.Vector2(.255,-.18),
+ new THREE.Vector2(.285,.08),new THREE.Vector2(.34,.29),new THREE.Vector2(.39,.43),
+ new THREE.Vector2(.34,.52),new THREE.Vector2(.22,.56),new THREE.Vector2(.13,.55)
+],32);
+const torso=new THREE.Mesh(torsoGeo,shirt);torso.position.y=1.43;torso.scale.set(1.02,1.12,.72);torso.castShadow=true;upperBody.add(torso);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.19,20),skin);neck.position.y=1.93;upperBody.add(neck);
+const headGroup=new THREE.Group();headGroup.position.y=2.18;upperBody.add(headGroup);
+ellipsoid(headGroup,skin,[0,0,0],[.185,.235,.17],32);
+// Maxilar e bochechas integrados, sem uma esfera gigante de capacete.
+ellipsoid(headGroup,skin,[0,-.105,-.018],[.155,.125,.155],28);
+for(const side of [-1,1]){
+ ellipsoid(headGroup,skin,[side*.181,-.005,0],[.037,.055,.035],16);
+ ellipsoid(headGroup,darkSkin,[side*.181,-.005,-.018],[.018,.032,.012],12);
+ // olhos, pálpebras e sobrancelhas na face frontal (-Z)
+ ellipsoid(headGroup,mat(0xd9b99e,.9),[side*.061,.035,-.148],[.032,.019,.012],16);
+ ellipsoid(headGroup,eyeMat,[side*.061,.034,-.159],[.012,.014,.008],12);
+ const brow=ellipsoid(headGroup,hair,[side*.061,.071,-.146],[.042,.009,.012],14);brow.rotation.z=side*-.08;
 }
-const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.012),lipMat);mouth.position.set(0,-.105,-.185);headGroup.add(mouth);
-const hairFringe=new THREE.Mesh(new THREE.SphereGeometry(.205,24,14,0,Math.PI*2,.10,.28),hair);hairFringe.scale.set(1.02,.48,1);hairFringe.position.set(0,.105,-.025);headGroup.add(hairFringe);
-// Franja curta e ondulada, sem cachos grandes: silhueta mais próxima das fotos.
-for(let i=0;i<7;i++){const wave=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),hair);wave.scale.set(1.35,.42,.72);wave.position.set(-.135+i*.045,.175+Math.sin(i*1.15)*.009,-.055);headGroup.add(wave)}
-
-// Build 3.13: acabamento facial e cabelo em mechas, mantendo o personagem 3D leve para celular.
-const faceFront=-.185;
-const jaw=new THREE.Mesh(new THREE.SphereGeometry(.165,24,18),skin);
-jaw.scale.set(.91,.57,.82);jaw.position.set(0,-.105,-.045);headGroup.add(jaw);
-for(const sideSign of [-1,1]){
- const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.027,16,12),mat(0xf2e9df,.55));
- eyeWhite.scale.set(1.12,.72,.48);eyeWhite.position.set(sideSign*.064,.035,-.184);headGroup.add(eyeWhite);
- const pupil=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),mat(0x211914,.35));
- pupil.position.set(sideSign*.064,.035,-.199);headGroup.add(pupil);
- const earInner=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),mat(0x704638,.8));
- earInner.scale.set(.65,1,.45);earInner.position.set(sideSign*.195,-.018,-.018);headGroup.add(earInner);
- const nostril=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),mat(0x593b32,.9));
- nostril.position.set(sideSign*.018,-.045,-.222);headGroup.add(nostril);
+ellipsoid(headGroup,skin,[0,-.005,-.171],[.024,.042,.025],18);
+ellipsoid(headGroup,skin,[0,-.115,-.143],[.064,.012,.012],18);
+ellipsoid(headGroup,lipMat,[0,-.158,-.132],[.043,.008,.008],14);
+// Cabelo curto, com volume contínuo e ondas discretas na franja.
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.56),hair);
+hairCap.scale.set(.194,.25,.18);hairCap.position.set(0,.035,.008);headGroup.add(hairCap);
+ellipsoid(headGroup,hair,[0,.115,-.115],[.17,.065,.075],24);
+for(let i=0;i<5;i++)ellipsoid(headGroup,hair,[-.12+i*.06,.145+Math.sin(i*1.1)*.008,-.13],[.035,.025,.035],14);
+// Gola e pequenos detalhes do uniforme.
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.014,8,24),jerseyTrim);collar.position.y=1.91;collar.rotation.x=Math.PI/2;upperBody.add(collar);
+for(const side of [-1,1]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.27,.018),jerseyTrim);stripe.position.set(side*.355,1.73,-.005);stripe.rotation.z=side*-.18;upperBody.add(stripe)}
+// Quadril e shorts modelados como uma peça, sem bloco retangular.
+const hips=new THREE.Mesh(new THREE.CylinderGeometry(.245,.235,.22,24),shorts);hips.position.y=.98;fallbackVisual.add(hips);
+ellipsoid(fallbackVisual,shorts,[0,.89,0],[.255,.16,.16],24);
+function makeLeg(x){
+ const hip=new THREE.Group();hip.position.set(x,.91,0);fallbackVisual.add(hip);
+ const thigh=tapered(hip,.105,.145,.39,shorts,-.205);limbJoint(hip,shorts,[0,-.39,0],.105);
+ const knee=new THREE.Group();knee.position.y=-.405;hip.add(knee);
+ tapered(knee,.075,.095,.39,skin,-.205);
+ limbJoint(knee,skin,[0,-.39,0],.075);
+ // Meia alta e caneleira sugerida por volume, não por cilindro quadrado.
+ const sockMesh=new THREE.Mesh(new THREE.CylinderGeometry(.078,.092,.31,20),sock);sockMesh.position.set(0,-.23,.006);sockMesh.castShadow=true;knee.add(sockMesh);
+ const ankle=new THREE.Group();ankle.position.y=-.405;knee.add(ankle);
+ ellipsoid(ankle,shoe,[0,-.055,-.105],[.105,.075,.19],20);
+ ellipsoid(ankle,mat(0xc7c9c6,.8),[0,-.112,-.105],[.106,.018,.185],18);
+ return {hip,knee,ankle};
 }
-const noseBridge=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),skin);
-noseBridge.scale.set(.68,1.65,.72);noseBridge.position.set(0,.005,-.195);headGroup.add(noseBridge);
-const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),lipMat);
-lowerLip.scale.set(1.4,.28,.35);lowerLip.position.set(0,-.119,-.19);headGroup.add(lowerLip);
-// Mechas curvas discretas para dar volume ondulado sem formar cachos grandes.
-for(let i=0;i<5;i++){
- const curve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-.16+i*.065,.145,-.105),
-  new THREE.Vector3(-.13+i*.065,.19,-.13),
-  new THREE.Vector3(-.10+i*.065,.18,-.15)
- ]);
- const strand=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.012,6,false),hair);
- headGroup.add(strand);
+const legL=makeLeg(-.135),legR=makeLeg(.135);
+function makeArm(x,sign){
+ const shoulder=new THREE.Group();shoulder.position.set(x,1.78,0);shoulder.rotation.z=sign*.10;fallbackVisual.add(shoulder);
+ ellipsoid(shoulder,shirt,[0,-.07,0],[.125,.17,.125],20);
+ tapered(shoulder,.078,.105,.32,shirt,-.245);
+ const elbow=new THREE.Group();elbow.position.y=-.43;shoulder.add(elbow);
+ limbJoint(elbow,skin,[0,0,0],.078);
+ tapered(elbow,.055,.073,.32,skin,-.17);
+ ellipsoid(elbow,skin,[0,-.365,-.006],[.068,.09,.06],18);
+ // Dedos agrupados e pequenos, com polegar lateral.
+ for(let i=0;i<4;i++)ellipsoid(elbow,skin,[-.042+i*.028,-.425,-.015],[.012,.043,.014],12);
+ ellipsoid(elbow,skin,[-.078,-.375,-.005],[.016,.035,.016],12);
+ return {shoulder,elbow};
 }
-// Costuras e painéis discretos na camisa.
-for(const sideSign of [-1,1]){
- const seam=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.54,6),jerseyTrim);
- seam.position.set(sideSign*.29,1.48,.02);seam.rotation.z=sideSign*.24;upperBody.add(seam);
-}
-// Camiseta com mangas, punhos, costuras e escudo discreto.
-for(const sideSign of [-1,1]){
- const sleeveBand=new THREE.Mesh(new THREE.CylinderGeometry(.126,.126,.045,12),jerseyTrim);sleeveBand.rotation.z=sideSign*-.18;sleeveBand.position.set(sideSign*.49,1.62,0);upperBody.add(sleeveBand);
-}
-const crest=new THREE.Mesh(new THREE.CircleGeometry(.055,6),jerseyTrim);crest.position.set(-.19,1.68,-.235);crest.rotation.y=0;upperBody.add(crest);
-const shortsWaist=new THREE.Mesh(new THREE.CylinderGeometry(.235,.245,.12,16),shorts);shortsWaist.position.y=1.02;fallbackVisual.add(shortsWaist);
-function addSockStripe(leg){const band=new THREE.Mesh(new THREE.CylinderGeometry(.108,.108,.035,12),jerseyTrim);band.position.y=-.055;leg.knee.add(band)}
-addSockStripe(legL);addSockStripe(legR);
-function addShoeDetails(leg){const sole=new THREE.Mesh(new THREE.BoxGeometry(.255,.035,.405),mat(0x30353a,.8));sole.position.set(0,-.092,-.12);leg.ankle.add(sole);const tongue=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.12),jerseyTrim);tongue.position.set(0,.025,-.2);leg.ankle.add(tongue)}
-addShoeDetails(legL);addShoeDetails(legR);
-function addFingers(arm){for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.055,3,6),skin);f.position.set(-.052+i*.034,-.46,-.005);arm.elbow.add(f)}const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.045,3,6),skin);thumb.position.set(-.09,-.405,-.015);thumb.rotation.z=-.6;arm.elbow.add(thumb)}
-addFingers(armL);addFingers(armR);
-// Relógio esportivo e detalhes de chuteira.
-const wristBand=new THREE.Mesh(new THREE.TorusGeometry(.087,.012,6,12),mat(0x20272b,.55));wristBand.position.set(0,-.34,0);armR.elbow.add(wristBand);
-
+const armL=makeArm(-.405,-1),armR=makeArm(.405,1);
+fallbackVisual.scale.setScalar(.92);
+const assetStatus={character:false,trees:false,vehicle:false,props:false};
 const assetStatus={character:false,trees:false,vehicle:false,props:false};
 let avatarMixer=null,avatarActions={},activeAvatarAction=null,externalAvatar=null;
 function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.idle||avatarActions.walk||Object.values(avatarActions)[0];if(!a)return;if(a!==activeAvatarAction){if(activeAvatarAction)activeAvatarAction.fadeOut(.2);a.reset().fadeIn(.2).play();activeAvatarAction=a}a.paused=false;a.timeScale=kind==='run'?1.08:kind==='walk'?.92:kind==='jump'?1:1;}
@@ -406,12 +392,12 @@ function loadEnvironmentAssets(){
  fallbackVisual.visible=true;
  externalAvatar=null;
  assetStatus.character=true;
- document.querySelector('#credits').textContent='Franklin: Adryan · rosto voltado para a câmera Build 3.14';
+ document.querySelector('#credits').textContent='Franklin: Adryan · silhueta humana redesenhada Build 3.15';
 }
 
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
-player.position.set(0,0,5);player.rotation.y=Math.PI; // Começa virado para a câmera, mostrando o rosto.
+player.position.set(0,0,5);player.rotation.y=Math.PI; // Começa virado para a câmera.
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,24,18),new THREE.MeshStandardMaterial({color:0xf5f3e9,roughness:.62}));ball.position.set(-55,.33,40);ball.castShadow=true;scene.add(ball);
 let ballVX=0,ballVY=0,ballVZ=0,ballSpin=0;const cloudGroups=[];function createCloud(x,y,z,scale){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xf2f5f2,roughness:1,transparent:true,opacity:.82,depthWrite:false});for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),m);puff.position.set((i-2)*.8,(i%2)*.18,Math.sin(i*1.7)*.2);puff.scale.set(1.1,.38,.62);g.add(puff)}g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);cloudGroups.push(g)}for(let i=0;i<9;i++)createCloud(-110+i*27,34+(i%3)*4,-95+(i%4)*53,.8+(i%3)*.28);
 let yaw=0,pitchCam=-.12,first=false,cameraDistance=6.4,running=false,jumpV=0,onGround=true,moveX=0,moveY=0,keys={},lookTouch=null,stickTouch=null,toastTimer;
