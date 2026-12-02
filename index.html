@@ -247,7 +247,22 @@ window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))s
 window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',false);if(['ArrowRight','d','D'].includes(e.key))setKey('right',false);if([' ','ArrowUp','w','W'].includes(e.key))setKey('jump',false);if(e.key==='x'||e.key==='X')setKey('attack',false);if(e.key==='c'||e.key==='C')setKey('power',false);});
 const start=document.getElementById('start'),panel=document.getElementById('panel');
 function showMain(){panel.innerHTML='<div class="sub">UMA AVENTURA 2D</div><h1>GUARDIÃO<br>DA CIDADE</h1><p>Uma cidade precisa de um herói. Sua história começa agora.</p><div id="menuButtons"><button id="play">▶ JOGAR</button><button id="showControls">⌨ CONTROLES</button><button id="showCredits">✦ CRÉDITOS</button></div>';document.getElementById('play').onclick=begin;document.getElementById('showControls').onclick=showControls;document.getElementById('showCredits').onclick=showCredits;}
-function begin(){running=true;start.style.display='none';document.getElementById('controls').style.display='block';try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+function begin(){
+ // O navegador só permite entrar em tela cheia a partir de um toque/clique do usuário.
+ const root=document.documentElement;
+ if(!document.fullscreenElement&&root.requestFullscreen){
+  try{
+   const request=root.requestFullscreen({navigationUI:'hide'});
+   if(request&&request.then)request.then(()=>{
+    try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
+   }).catch(()=>{});
+  }catch(e){}
+ }
+ running=true;
+ start.style.display='none';
+ document.getElementById('controls').style.display='block';
+ try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
+}
 function showControls(){panel.innerHTML='<div class="sub">COMO JOGAR</div><h1>CONTROLES</h1><div class="info"><b>◀ ▶</b> Andar para os lados<br><b>↑ / ESPAÇO</b> Pular<br><b>✦ / X</b> Combo de ataques (toque repetido)<br><b>⚡ / C</b> Poder de energia em área<br><b>A / D</b> Movimentar no teclado<br><b>Toque e segure</b> os botões na tela para jogar no celular.</div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 function showCredits(){panel.innerHTML='<div class="sub">EQUIPE DO PROJETO</div><h1>CRÉDITOS</h1><div class="info"><b>GUARDIÃO DA CIDADE</b><br>Conceito e protagonista: você<br>Desenvolvimento: projeto independente com assistência de IA<br>Estilo: aventura Cartoon 2D<br><br><b>OBRIGADO POR JOGAR!</b></div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 document.getElementById('play').onclick=begin;
