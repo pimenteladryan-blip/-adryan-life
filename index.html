@@ -71,6 +71,30 @@ function drawCity(){
  }
  // foreground platform edges with highlights and bolts
  platforms.forEach(p=>{let x=p.x-cam;if(x>-220&&x<W+220){rr(x,p.y,p.w,p.h,6,'#334b66');rr(x+2,p.y+2,p.w-4,p.h-3,5,'#536d87');rr(x,p.y,p.w,6,4,'#f4c779');for(let q=18;q<p.w-8;q+=42){ctx.fillStyle='#dce6df';ctx.beginPath();ctx.arc(x+q,p.y+12,2,0,7);ctx.fill();}}});
+ // props de rua para quebrar a repetição e dar escala ao bairro
+ for(let i=Math.floor(cam/720)-1;i<Math.floor((cam+W)/720)+2;i++){
+  const px=i*720-cam+430;
+  if(px>-100&&px<W+100){
+   // árvore de copa em camadas e canteiro
+   rr(px-20,ground-8,42,10,4,'#9a6b4c');
+   ctx.fillStyle='#3f806d';ctx.fillRect(px-5,ground-58,10,52);
+   for(const [ox,oy,r,col] of [[-14,-62,20,'#4e9b79'],[7,-72,23,'#64aa7d'],[20,-54,17,'#397e69'],[-3,-45,18,'#5aa17a']]){ctx.fillStyle=col;ctx.beginPath();ctx.arc(px+ox,ground+oy,r,0,Math.PI*2);ctx.fill();}
+   // banco público
+   rr(px+68,ground-31,66,7,3,'#a66c4c');rr(px+68,ground-45,66,6,3,'#c78a5e');
+   ctx.fillStyle='#48576a';ctx.fillRect(px+75,ground-25,5,23);ctx.fillRect(px+123,ground-25,5,23);
+   // lixeira urbana
+   rr(px+165,ground-37,24,34,5,'#527b79');rr(px+162,ground-40,30,6,3,'#344f5d');rr(px+173,ground-32,8,3,1,'#d7e4d5');
+   // placa de rua com ícone
+   ctx.fillStyle='#344b64';ctx.fillRect(px+224,ground-104,5,104);rr(px+194,ground-112,66,24,5,'#f4d58f');ctx.fillStyle='#344b64';ctx.font='900 9px system-ui';ctx.textAlign='center';ctx.fillText(i%2?'PRAÇA':'BAIRRO',px+227,ground-97);ctx.textAlign='left';
+  }
+ }
+ // faixa de pedestres e ponto de ônibus em trechos específicos
+ const busX=2160-cam;if(busX>-180&&busX<W+180){
+  rr(busX,ground-112,112,8,4,'#40566d');ctx.fillStyle='#40566d';ctx.fillRect(busX+7,ground-106,5,106);ctx.fillRect(busX+101,ground-106,5,106);
+  rr(busX+12,ground-101,88,58,5,'#d7e9df');ctx.fillStyle='#75a9ae';ctx.fillRect(busX+17,ground-96,78,38);ctx.fillStyle='#fff';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText('PONTO DE ÔNIBUS',busX+56,ground-83);ctx.textAlign='left';
+  rr(busX+28,ground-42,55,5,2,'#b17b54');
+ }
+ const crossX=4050-cam;if(crossX>-160&&crossX<W+160){for(let j=0;j<7;j++)rr(crossX+j*19,ground+34,12,38,2,'#f4e8c9');}
  // foreground vignette adds a soft cinematic frame
  const vg=ctx.createRadialGradient(W/2,H/2,180,W/2,H/2,620);vg.addColorStop(0,'#14243a00');vg.addColorStop(1,'#14243a32');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 }
@@ -101,8 +125,44 @@ function drawHero(){
  if(hero.power>0){ctx.strokeStyle='#68fff0';ctx.lineWidth=3;ctx.shadowColor='#68fff0';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,-2,36+Math.sin(tick*.3)*5,0,7);ctx.stroke();ctx.shadowBlur=0;}
  ctx.restore();
 }
-function drawNPC(){npc.forEach((n,i)=>{let x=n.x-cam;if(x<-50||x>W+50)return;let bob=Math.sin(tick*.07+i)*1.8;ctx.save();ctx.translate(x+21,n.y+30+bob);ctx.fillStyle='#26364b44';ctx.beginPath();ctx.ellipse(0,32,18,4,0,0,7);ctx.fill();rr(-12,-9,24,31,7,['#e5b85e','#5799a5','#d87975'][i]);rr(-11,18,9,13,4,'#3d506a');rr(2,18,9,13,4,'#3d506a');rr(-12,-34,24,26,9,'#c98261');rr(-14,-38,28,12,7,['#57435c','#293e59','#6b493e'][i]);ctx.fillStyle='#fff';ctx.fillRect(4,-25,4,3);ctx.restore();ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x+21,n.y-12);ctx.textAlign='left';});}
-function draw(){drawCity();drawNPC();drawHero();ctx.fillStyle='#ffffffcc';ctx.font='900 12px system-ui';ctx.fillText('BAIRRO DO SOL',W-145,H-18);ctx.fillStyle='#ffffff25';ctx.fillRect(0,H-4,W,4);if(hero.x>world-300){ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText('FIM DO PRIMEIRO TRECHO!',W/2-150,120);}}
+function drawNPC(){
+ npc.forEach((n,i)=>{
+  let x=n.x-cam;if(x<-70||x>W+70)return;
+  const bob=Math.sin(tick*.075+i*1.7)*2,step=Math.sin(tick*.12+i)*2.2;
+  const skins=['#b97858','#d69a72','#8f5947'],shirts=['#e7a94f','#4c9da7','#d97878'],pants=['#344b68','#394d66','#46536b'],hair=['#3b2e36','#292d3b','#49352e'];
+  ctx.save();ctx.translate(x+21,n.y+30+bob);
+  ctx.fillStyle='#26364b44';ctx.beginPath();ctx.ellipse(0,32,19,4,0,0,7);ctx.fill();
+  // legs and sneakers with a tiny idle step
+  ctx.strokeStyle=pants[i];ctx.lineWidth=8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-5,12);ctx.lineTo(-6-step,25);ctx.moveTo(5,12);ctx.lineTo(6+step,25);ctx.stroke();
+  rr(-15-step,22,14,7,3,'#f3d18a');rr(2+step,22,14,7,3,'#f3d18a');
+  // torso, sleeves and outfit-specific details
+  rr(-13,-12,26,28,7,shirts[i]);rr(-17,-10,8,16,4,shirts[i]);rr(9,-10,8,16,4,shirts[i]);
+  if(i===0){rr(-4,-8,8,15,3,'#fff0c4');rr(-10,3,20,3,2,'#bf744b');}
+  if(i===1){ctx.strokeStyle='#d9f3e9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(8,7);ctx.stroke();rr(-15,-9,5,22,2,'#263e59');}
+  if(i===2){rr(-9,-7,18,5,2,'#fff0dc');rr(-3,1,6,7,2,'#f4c66e');}
+  // neck and face
+  rr(-5,-19,10,9,3,skins[i]);rr(-11,-39,22,23,8,skins[i]);
+  // hair silhouettes vary for each NPC
+  ctx.fillStyle=hair[i];ctx.beginPath();
+  if(i===0){ctx.moveTo(-12,-29);ctx.quadraticCurveTo(-17,-49,0,-49);ctx.quadraticCurveTo(15,-48,12,-30);ctx.lineTo(7,-35);ctx.lineTo(1,-32);ctx.lineTo(-5,-37);ctx.lineTo(-11,-31);}
+  else if(i===1){ctx.moveTo(-12,-30);ctx.lineTo(-13,-42);ctx.quadraticCurveTo(-6,-51,6,-46);ctx.lineTo(13,-39);ctx.lineTo(10,-29);ctx.lineTo(4,-35);ctx.lineTo(-3,-34);ctx.closePath();}
+  else{ctx.moveTo(-12,-31);ctx.quadraticCurveTo(-18,-49,-2,-48);ctx.quadraticCurveTo(15,-52,13,-33);ctx.lineTo(8,-37);ctx.lineTo(-8,-36);}
+  ctx.fill();
+  // expressive eyes, brows and smile
+  ctx.fillStyle='#fff';ctx.fillRect(-6,-29,4,4);ctx.fillRect(3,-29,4,4);
+  ctx.fillStyle='#293447';ctx.fillRect(-4,-28,2,3);ctx.fillRect(5,-28,2,3);
+  ctx.strokeStyle='#75483e';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-2,-20);ctx.quadraticCurveTo(2,-17,6,-20);ctx.stroke();
+  // accessory: hairband, cap or headphones
+  if(i===0){ctx.fillStyle='#f6d47f';ctx.fillRect(-11,-39,22,3);}
+  if(i===1){ctx.fillStyle='#e7b85d';ctx.beginPath();ctx.ellipse(0,-43,14,5,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-14,-43,28,3);}
+  if(i===2){ctx.strokeStyle='#f4d08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-29,13,Math.PI,Math.PI*2);ctx.stroke();}
+  // animated arms
+  ctx.strokeStyle=skins[i];ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(-17,-1+step);ctx.moveTo(12,-7);ctx.lineTo(17,-1-step);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='#fff';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.shadowColor='#26364b';ctx.shadowBlur=4;ctx.fillText(n.name,x+21,n.y-14);ctx.shadowBlur=0;ctx.textAlign='left';
+ });
+}function draw(){drawCity();drawNPC();drawHero();ctx.fillStyle='#ffffffcc';ctx.font='900 12px system-ui';ctx.fillText('BAIRRO DO SOL',W-145,H-18);ctx.fillStyle='#ffffff25';ctx.fillRect(0,H-4,W,4);if(hero.x>world-300){ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText('FIM DO PRIMEIRO TRECHO!',W/2-150,120);}}
 function update(){
  if(!running)return;tick++;
  let move=(keys.right?1:0)-(keys.left?1:0),target=move*5.1;
