@@ -20,7 +20,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),W=960,H=540;
-const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;
+const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-guardiao.svg';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg';
 const world=5000,ground=438;
 const hero={x:100,y:ground-82,w:42,h:82,vx:0,vy:0,ground:true,face:1,attack:0,power:0};
 const platforms=[{x:470,y:360,w:170,h:18},{x:820,y:315,w:155,h:18},{x:1190,y:365,w:180,h:18},{x:1590,y:330,w:190,h:18},{x:2060,y:365,w:170,h:18},{x:2540,y:315,w:190,h:18},{x:3090,y:355,w:180,h:18},{x:3650,y:315,w:190,h:18},{x:4230,y:360,w:200,h:18}];
@@ -28,6 +28,7 @@ const npc=[{x:720,y:ground-62,name:'LIA'},{x:1740,y:ground-62,name:'CAIO'},{x:33
 function rr(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function cloud(x,y,s){ctx.fillStyle='#fff4';ctx.beginPath();ctx.arc(x,y,22*s,0,7);ctx.arc(x+25*s,y-10*s,28*s,0,7);ctx.arc(x+55*s,y,20*s,0,7);ctx.fill()}
 function drawBackground(){
+ if(mapArt.complete&&mapArt.naturalWidth){ctx.drawImage(mapArt,-(cam*.18%960),0,1920,540);ctx.drawImage(mapArt,1920-(cam*.18%960),0,1920,540);return;}
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6b8fba');sky.addColorStop(.55,'#f6ad83');sky.addColorStop(1,'#f8cf91');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  cloud(130-(cam*.12%1100),100,1);cloud(570-(cam*.08%1000),145,.8);cloud(850-(cam*.1%1100),75,.65);
  ctx.fillStyle='#f9d28b';ctx.beginPath();ctx.arc(770,155,57,0,7);ctx.fill();
@@ -42,7 +43,7 @@ function drawCity(){drawBackground();
  // platforms / rooftops
  platforms.forEach(p=>{let x=p.x-cam;if(x>-220&&x<W+220){rr(x,p.y,p.w,p.h,5,'#455d77');rr(x,p.y,p.w,6,3,'#f3c47c');}});
 }
-function drawHero(){let x=hero.x-cam,y=hero.y,run=Math.abs(hero.vx)>.7&&hero.ground,step=run?Math.sin(tick*.25)*9:0;
+function drawHero(){let x=hero.x-cam,y=hero.y,run=Math.abs(hero.vx)>.7&&hero.ground,step=run?Math.sin(tick*.25)*2:0;if(heroArt.complete&&heroArt.naturalWidth){ctx.save();if(hero.face<0){ctx.translate(x+48,0);ctx.scale(-1,1);ctx.drawImage(heroArt,0,y-8,48,96);}else ctx.drawImage(heroArt,x-4,y-8,48,96);ctx.restore();if(hero.attack>0){ctx.strokeStyle='#ffe78d';ctx.lineWidth=7;ctx.beginPath();ctx.arc(x+21+hero.face*28,y+40,24,-1.1,1.1);ctx.stroke();}return;}
  // shadow
  ctx.fillStyle='#26364b44';ctx.beginPath();ctx.ellipse(x+21,ground+7,25,6,0,0,7);ctx.fill();
  // cape
