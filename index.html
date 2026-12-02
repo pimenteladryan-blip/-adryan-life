@@ -19,9 +19,15 @@
 #toast{position:absolute;left:50%;bottom:175px;transform:translateX(-50%);background:#10212ddd;border:1px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:opacity .25s;white-space:nowrap}
 #crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
 @media(min-width:800px){#controls{padding:0 34px}#stick{width:90px;height:90px}#nub{width:38px;height:38px;left:25px;top:25px}#mission{top:82px}}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:#0c1824;color:#fff;place-items:center;text-align:center;padding:28px;font-weight:800}
+#rotateNotice .inner{max-width:280px}#rotateNotice .phone{font-size:54px;display:block;margin-bottom:16px;animation:turnPhone 1.8s ease-in-out infinite alternate}
+@keyframes turnPhone{to{transform:rotate(90deg)}}
+@media(orientation:portrait){#rotateNotice{display:grid}}
+@media(orientation:landscape){#controls{height:112px;padding:0 26px;bottom:max(10px,env(safe-area-inset-bottom))}#stick{width:88px;height:88px}#nub{width:38px;height:38px;left:24px;top:24px}.actions{gap:8px}.action{width:56px;height:56px}.action.primary{width:64px;height:64px}#mission{top:66px;max-width:190px;font-size:10px}#hint{top:12%;font-size:10px}#bottom{display:none}#toast{bottom:122px}#top{left:14px;right:14px}}
 </style>
 </head>
 <body>
+<div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
 <div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 1 · PRIMEIROS PASSOS</small></div></div>
 <div id="hud">
  <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">PONTA GROSSA · MODO LIVRE</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
@@ -89,18 +95,28 @@ function makeLeg(x){const pivot=new THREE.Group();pivot.position.set(x,.98,0);fa
 const legL=makeLeg(-.205),legR=makeLeg(.205);
 function makeArm(x,sign){const pivot=new THREE.Group();pivot.position.set(x,1.82,0);pivot.rotation.z=sign*.12;fallbackVisual.add(pivot);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.28,6,10),shirt);sleeve.position.y=-.15;pivot.add(sleeve);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.38,6,10),skin);limb.position.y=-.49;limb.castShadow=true;pivot.add(limb);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),skin);hand.position.y=-.73;pivot.add(hand);return pivot}
 const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
-const assetStatus={character:true,trees:false,vehicle:false};
+const assetStatus={character:false,trees:false,vehicle:false,props:false};
+let avatarMixer=null,avatarActions={},activeAvatarAction=null;
+function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.idle||Object.values(avatarActions)[0];if(!a||a===activeAvatarAction)return;if(activeAvatarAction)activeAvatarAction.fadeOut(.16);a.reset().fadeIn(.16).play();activeAvatarAction=a;}
 function addTreeCopies(source,positions,targetHeight){
  source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source),height=bounds.getSize(new THREE.Vector3()).y;
  for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
 }
 const assetLoader=new GLTFLoader();
+function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
+function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- assetLoader.load('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb',gltf=>{
-  const truck=gltf.scene;truck.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(truck),size=bounds.getSize(new THREE.Vector3());
-  truck.scale.setScalar(5.2/Math.max(size.x,size.z));truck.position.set(15,0,-12);truck.rotation.y=-Math.PI/2;
-  truck.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(truck);assetStatus.vehicle=true;
- },undefined,()=>console.warn('Caminhão 3D externo indisponível.'));
+ // Personagem Kenney Mini Characters: GLB pronto, rig e animações CC0.
+ loadGLB('https://cdn.vibegamer.io/assets/mini-characters-male-c-kenney/0af0a94322/mini-characters-male-c-kenney.glb',g=>{
+  const model=g.scene;normalizeModel(model,2.08);model.rotation.y=Math.PI;fallbackVisual.visible=false;player.add(model);
+  if(g.animations&&g.animations.length){avatarMixer=new THREE.AnimationMixer(model);const pick=re=>g.animations.find(a=>re.test(a.name));const idle=pick(/idle|stand/i)||g.animations[0],walk=pick(/walk|jog/i),run=pick(/sprint|run/i),jump=pick(/jump/i);avatarActions.idle=avatarMixer.clipAction(idle);if(walk)avatarActions.walk=avatarMixer.clipAction(walk);if(run)avatarActions.run=avatarMixer.clipAction(run);if(jump)avatarActions.jump=avatarMixer.clipAction(jump);playAvatarAction('idle')}
+  assetStatus.character=true;toast('Personagem 3D com animações carregado!');
+ },'personagem');
+ loadGLB('https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb',g=>{for(const p of treePositions){const t=g.scene.clone(true);normalizeModel(t,3.2*p.s);t.position.set(p.x,0,p.z);scene.add(t)}assetStatus.trees=true},'carvalhos');
+ loadGLB('https://cdn.vibegamer.io/assets/tree-pine-tall-a-detailed-kenney/a34bda36ad/tree-pine-tall-a-detailed-kenney.glb',g=>{for(let i=0;i<12;i++){const a=i*2.4,r=72+(i%3)*8,t=g.scene.clone(true);normalizeModel(t,5.1+(i%2));t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}},'pinheiros');
+ loadGLB('https://cdn.vibegamer.io/assets/van-kenney/950172c90/van-kenney.glb',g=>{const v=g.scene;normalizeModel(v,2.25);v.position.set(15,0,-12);v.rotation.y=-Math.PI/2;scene.add(v);assetStatus.vehicle=true},'van');
+ loadGLB('https://cdn.vibegamer.io/assets/race-future-kenney/7be834d3f7/race-future-kenney.glb',g=>{const v=g.scene;normalizeModel(v,1.25);v.position.set(21,0,-12);v.rotation.y=Math.PI/2;scene.add(v)},'carro esportivo');
+ loadGLB('https://cdn.vibegamer.io/assets/flag-kenney/01159e26f6/flag-kenney.glb',g=>{const f=g.scene;normalizeModel(f,2.6);f.position.set(-85,0,37);scene.add(f);const f2=f.clone(true);f2.position.set(-37,0,49);scene.add(f2);assetStatus.props=true},'bandeiras do campo');
 }
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
@@ -134,6 +150,7 @@ if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
 player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
+if(avatarMixer){avatarMixer.update(dt);playAvatarAction(!onGround&&avatarActions.jump?'jump':moving?(running?'run':'walk'):'idle')}
 
 if(moving){const facing=Math.atan2(-velocityX,-velocityZ);const angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-14*dt));walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
 const stride=moving?Math.sin(walkT):0,fade=1-Math.exp(-10*dt);
@@ -147,6 +164,7 @@ if(first){const desired=new THREE.Vector3(player.position.x,player.position.y+2.
 renderer.render(scene,camera);bar.style.width='100%'}
 setCamera();animate();setTimeout(()=>{loading.style.opacity=0;setTimeout(()=>loading.remove(),500);toast('Use o joystick para começar a explorar!')},700);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('orientationchange',()=>setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)},180));
 </script>
 </body>
 </html>
