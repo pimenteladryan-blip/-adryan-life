@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="160" viewBox="0 0 384 160">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="160" viewBox="0 0 512 160">
 <defs>
  <linearGradient id="cloth1" x2="0" y2="1"><stop stop-color="#ffd27b"/><stop offset="1" stop-color="#d98a48"/></linearGradient>
  <linearGradient id="cloth2" x2="0" y2="1"><stop stop-color="#67c5c0"/><stop offset="1" stop-color="#287d91"/></linearGradient>
@@ -44,5 +44,41 @@
  <ellipse cx="-7" cy="-80" rx="3" ry="4" fill="#fff"/><ellipse cx="9" cy="-80" rx="3" ry="4" fill="#fff"/><circle cx="-6" cy="-80" r="1.5" fill="#26364b"/><circle cx="10" cy="-80" r="1.5" fill="#26364b"/>
  <path d="M-1-65Q7-60 14-66" fill="none" stroke="#5c3b37" stroke-width="2.5" stroke-linecap="round"/>
  <path d="M-14-31H14" stroke="#ffe7dc" stroke-width="3"/><circle cx="0" cy="-24" r="4" fill="#f5d17b"/>
+</g>
+
+<!-- Willian: caricatura original em cartoon 2D, com cabelo na altura dos ombros,
+     nariz marcante e sorriso desalinhado. -->
+<g transform="translate(448 145) scale(.78)">
+ <ellipse cy="0" rx="28" ry="5" fill="#101c2d" opacity=".22"/>
+ <!-- pernas e sapatos -->
+ <path d="M-10 8Q-13 29-12 52M10 8Q13 29 12 52" fill="none" stroke="#39445a" stroke-width="15" stroke-linecap="round"/>
+ <path d="M-16 49L-28 57Q-31 66-20 68H2Q8 62 0 54Z M8 49L5 58Q5 66 16 68H31Q37 61 26 54Z" fill="#eee9dc" stroke="#27364b" stroke-width="4" stroke-linejoin="round"/>
+ <!-- braços elásticos -->
+ <path d="M-24-43Q-42-28-37-5M24-43Q42-28 37-5" fill="none" stroke="#bd805f" stroke-width="10" stroke-linecap="round"/>
+ <path d="M-37-7Q-43 0-36 5Q-29 8-27 0M37-7Q43 0 36 5Q29 8 27 0" fill="#bd805f" stroke="#75483e" stroke-width="2"/>
+ <!-- camisa e suspensórios -->
+ <path d="M-20-52Q-34-47-32-16L-25 15H25L32-16Q34-47 20-52L8-57H-8Z" fill="#e0a34f" stroke="#704b3b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-17-48L-10 12M17-48L10 12" fill="none" stroke="#634d42" stroke-width="5"/>
+ <path d="M-7-48L0-35 7-48" fill="#f8e8c7" stroke="#704b3b" stroke-width="2"/>
+ <circle cx="0" cy="-19" r="4" fill="#f5d17b" stroke="#704b3b" stroke-width="1.5"/>
+ <!-- pescoço e orelhas -->
+ <path d="M-8-66V-52Q0-45 8-52V-66Z" fill="#c98c6c" stroke="#75483e" stroke-width="2"/>
+ <ellipse cx="-23" cy="-86" rx="7" ry="11" fill="#c98c6c" stroke="#75483e" stroke-width="2"/>
+ <ellipse cx="23" cy="-86" rx="7" ry="11" fill="#c98c6c" stroke="#75483e" stroke-width="2"/>
+ <!-- cabelo comprido até os ombros, em mechas desenhadas -->
+ <path d="M-23-103Q-29-127-7-133Q16-139 25-116Q31-98 26-72L23-48Q16-43 12-57L10-86L-9-88L-13-53Q-19-44-24-55L-29-81Z" fill="#342a2b" stroke="#201e29" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-21-105Q-14-124 3-124Q18-124 22-109Q9-115-1-107Q-12-100-21-105Z" fill="#594044" stroke="#201e29" stroke-width="2"/>
+ <path d="M-24-84Q-27-68-20-55M24-86Q29-66 21-52" fill="none" stroke="#80605a" stroke-width="2.5" stroke-linecap="round"/>
+ <!-- rosto expressivo -->
+ <path d="M-17-104Q-18-91-15-75Q-12-57 0-54Q12-57 15-75L18-101Q15-117 0-117Q-14-117-17-104Z" fill="#d49a78" stroke="#75483e" stroke-width="3"/>
+ <path d="M-14-96Q-8-101-2-97M5-97Q11-101 15-96" fill="none" stroke="#49302d" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="-8" cy="-88" rx="4" ry="5" fill="#fff"/><ellipse cx="9" cy="-88" rx="4" ry="5" fill="#fff"/>
+ <circle cx="-7" cy="-87" r="2" fill="#26364b"/><circle cx="10" cy="-87" r="2" fill="#26364b"/>
+ <!-- nariz marcante -->
+ <path d="M1-88Q-1-79 7-75Q14-72 20-77Q22-81 16-83L8-87Z" fill="#c98263" stroke="#75483e" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- sorriso tortinho, com dentes irregulares -->
+ <path d="M-10-68Q0-61 13-69Q10-58 1-58Q-7-59-10-68Z" fill="#693b3b" stroke="#75483e" stroke-width="2"/>
+ <path d="M-7-67L-1-65L0-60L4-65L10-67L8-62L2-59L-4-61Z" fill="#fff5df" stroke="#8a6b5b" stroke-width="1"/>
+ <path d="M-13-74Q-7-77-2-73M7-73Q12-77 16-73" fill="none" stroke="#a96854" stroke-width="1.5" opacity=".8"/>
 </g>
 </svg>
