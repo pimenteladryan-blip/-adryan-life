@@ -40,10 +40,20 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
+<script>
+(function(){
+ function showBootError(message){
+  const panel=document.getElementById('loading');
+  if(!panel)return;
+  panel.style.opacity='1';
+  panel.innerHTML='<div style="max-width:340px"><h1 style="font-size:28px">ADRYAN LIFE</h1><p style="color:#ffd6c9">Não foi possível iniciar o jogo.</p><p style="font-size:12px;color:#d8e5eb;line-height:1.5">'+String(message||'Erro ao carregar os recursos.').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})+'</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:12px;background:#9de2a6;color:#102536;font-weight:800">TENTAR NOVAMENTE</button></div>';
+ }
+ window.addEventListener('error',function(e){showBootError(e.message||'Falha ao carregar um script ou recurso.');});
+ window.addEventListener('unhandledrejection',function(e){const r=e.reason;showBootError(r&&r.message?r.message:'Falha ao carregar um módulo externo.');});
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const loading=document.querySelector('#loading'),bar=document.querySelector('#bar i'),toastEl=document.querySelector('#toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf3a978);scene.fog=new THREE.Fog(0xeab28b,105,245);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
