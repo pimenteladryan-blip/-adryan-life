@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#101c35">
 <title>Guardião da Cidade</title>
 <style>
-:root{color-scheme:light;--ink:#302b36;--cream:#fff0cf;--coral:#d96758;--teal:#3faaa5;--gold:#f4bd62}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#302b36;font-family:Georgia,'Trebuchet MS',sans-serif;touch-action:none}#game{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#d98d72,#554b5a 78%)}#frame{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);aspect-ratio:16/9;overflow:hidden;background:#f3b477;box-shadow:0 15px 70px #201b2c99;border:4px solid #302b36;border-radius:12px}canvas{display:block;width:100%;height:100%;image-rendering:auto}#hud{position:absolute;inset:0;pointer-events:none;color:#fff5df;text-shadow:2px 2px 0 #302b36,-1px -1px 0 #302b36,0 3px 5px #302b3688;font-family:Georgia,serif}#brand{position:absolute;left:2.2%;top:3%;font-weight:1000;letter-spacing:.08em;font-size:clamp(10px,1.5vw,17px);color:#fff0cf}#portraitHUD{position:absolute;left:2%;top:8%;display:flex;align-items:center;gap:8px;background:#302b36dc;border:2px solid #fff0cf;border-radius:28px;padding:4px 12px 4px 5px;box-shadow:0 3px 0 #211c24}.portraitFace{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#e2ad82 0 35%,#28242b 36% 61%,#c94f4d 62%);border:2px solid #fff0cf;font-weight:1000;color:#fff0cf;font-size:13px}.heartRow{color:#e85f5d;letter-spacing:1px;font-size:clamp(12px,1.6vw,17px);text-shadow:1px 1px #fff0cf}#mission{position:absolute;left:2.2%;top:10%;font-size:clamp(9px,1.2vw,13px);background:#3b3546e8;border:2px solid #fff0cf;border-radius:8px;padding:7px 11px;box-shadow:0 3px 0 #241f2b}#stats{position:absolute;right:2.2%;top:3%;font-size:clamp(9px,1.2vw,13px);background:#3b3546e8;border:2px solid #fff0cf;border-radius:8px;padding:7px 11px;box-shadow:0 3px 0 #241f2b}#hint{position:absolute;left:50%;top:4%;transform:translateX(-50%);font-size:clamp(8px,1vw,11px);white-space:nowrap;color:#fff0cf}#controls{position:absolute;inset:0;pointer-events:none;display:none}.cluster{position:absolute;bottom:4%;display:flex;gap:clamp(5px,1.2vw,12px);pointer-events:auto}.left{left:3%}.right{right:3%;align-items:flex-end}.ctl{width:clamp(42px,7vw,66px);height:clamp(42px,7vw,66px);border-radius:50%;border:3px solid #302b36;background:#fff0cfed;color:#302b36;font-size:clamp(18px,3vw,27px);font-weight:900;box-shadow:0 5px 0 #302b36;user-select:none;-webkit-user-select:none;touch-action:none}.ctl:active,.ctl.on{background:#48b9ae;color:#fff8e7;transform:translateY(3px);box-shadow:0 2px 0 #302b36}.ctl.small{width:clamp(38px,6vw,55px);height:clamp(38px,6vw,55px);font-size:clamp(13px,2vw,18px)}#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#e77d5c33,#302b36a8);pointer-events:auto;padding:14px}#panel{width:min(88%,460px);padding:clamp(16px,3vw,30px);text-align:center;border:4px solid #302b36;border-radius:18px;background:linear-gradient(145deg,#fff0cf,#f4c58b);box-shadow:0 7px 0 #302b36,0 18px 45px #302b3688;color:#302b36;position:relative}#panel:before{content:"";position:absolute;inset:7px;border:1px dashed #c56b58;border-radius:10px;pointer-events:none}#panel h1{font-family:Georgia,serif;font-size:clamp(27px,5vw,49px);line-height:.98;margin:0 0 9px;color:#c94f4d;letter-spacing:-.04em;text-shadow:2px 2px 0 #302b36}#panel p{font-size:clamp(11px,1.5vw,15px);line-height:1.5;color:#49404a;margin:0 0 17px}#menuButtons{display:grid;gap:9px;width:min(100%,270px);margin:0 auto}#menuButtons button,.back{border:3px solid #302b36;border-radius:9px;padding:11px 18px;background:#4ba9a1;color:#fff8e7;font-weight:900;font-family:Georgia,serif;font-size:clamp(12px,1.5vw,16px);box-shadow:0 4px 0 #302b36;cursor:pointer}#menuButtons #play{background:#e56e59;color:#fff5dc;border:3px solid #302b36;box-shadow:0 4px 0 #302b36}#panel .sub{font-size:10px;font-weight:900;letter-spacing:.18em;color:#367e7c;margin-bottom:13px}#panel .info{font-size:clamp(12px,1.5vw,15px);text-align:left;line-height:1.8;margin:12px auto 18px;max-width:300px;color:#49404a}#panel .info b{color:#c34f4e}#panel .back{background:#4ba9a1}#rotate{display:none;position:fixed;inset:0;z-index:99;background:linear-gradient(145deg,#302b36,#b85f59);color:#fff0cf;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:28px;font-weight:900;font-size:clamp(18px,5vw,26px);font-family:Georgia,serif}#rotate .phone{font-size:64px;display:block;animation:turnphone 1.8s ease-in-out infinite alternate}#rotate small{font-size:13px;font-weight:500;color:#fff0cf}@keyframes turnphone{from{transform:rotate(0)}to{transform:rotate(-90deg)}}@media(orientation:portrait){#rotate{display:flex}}
+:root{color-scheme:light;--ink:#302b36;--cream:#fff0cf;--coral:#d96758;--teal:#3faaa5;--gold:#f4bd62}*{box-sizing:border-box}html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;width:100%;height:100%;overflow:hidden;background:#302b36;font-family:Georgia,'Trebuchet MS',sans-serif;touch-action:none}#game{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#d98d72,#554b5a 78%)}#frame{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);aspect-ratio:16/9;overflow:hidden;background:#f3b477;box-shadow:0 15px 70px #201b2c99;border:4px solid #302b36;border-radius:12px}canvas{display:block;width:100%;height:100%;image-rendering:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}button,#frame,#hud,#controls{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hud{position:absolute;inset:0;pointer-events:none;color:#fff5df;text-shadow:2px 2px 0 #302b36,-1px -1px 0 #302b36,0 3px 5px #302b3688;font-family:Georgia,serif}#brand{position:absolute;left:2.2%;top:3%;font-weight:1000;letter-spacing:.08em;font-size:clamp(10px,1.5vw,17px);color:#fff0cf}#portraitHUD{position:absolute;left:2%;top:8%;display:flex;align-items:center;gap:8px;background:#302b36dc;border:2px solid #fff0cf;border-radius:28px;padding:4px 12px 4px 5px;box-shadow:0 3px 0 #211c24}.portraitFace{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#e2ad82 0 35%,#28242b 36% 61%,#c94f4d 62%);border:2px solid #fff0cf;font-weight:1000;color:#fff0cf;font-size:13px}.heartRow{color:#e85f5d;letter-spacing:1px;font-size:clamp(12px,1.6vw,17px);text-shadow:1px 1px #fff0cf}#mission{position:absolute;left:2.2%;top:10%;font-size:clamp(9px,1.2vw,13px);background:#3b3546e8;border:2px solid #fff0cf;border-radius:8px;padding:7px 11px;box-shadow:0 3px 0 #241f2b}#stats{position:absolute;right:2.2%;top:3%;font-size:clamp(9px,1.2vw,13px);background:#3b3546e8;border:2px solid #fff0cf;border-radius:8px;padding:7px 11px;box-shadow:0 3px 0 #241f2b}#hint{position:absolute;left:50%;top:4%;transform:translateX(-50%);font-size:clamp(8px,1vw,11px);white-space:nowrap;color:#fff0cf}#controls{position:absolute;inset:0;pointer-events:none;display:none}.cluster{position:absolute;bottom:4%;display:flex;gap:clamp(5px,1.2vw,12px);pointer-events:auto}.left{left:3%}.right{right:3%;align-items:flex-end}.ctl{width:clamp(42px,7vw,66px);height:clamp(42px,7vw,66px);border-radius:50%;border:3px solid #302b36;background:#fff0cfed;color:#302b36;font-size:clamp(18px,3vw,27px);font-weight:900;box-shadow:0 5px 0 #302b36;user-select:none;-webkit-user-select:none;touch-action:none}.ctl:active,.ctl.on{background:#48b9ae;color:#fff8e7;transform:translateY(3px);box-shadow:0 2px 0 #302b36}.ctl.small{width:clamp(38px,6vw,55px);height:clamp(38px,6vw,55px);font-size:clamp(13px,2vw,18px)}#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#e77d5c33,#302b36a8);pointer-events:auto;padding:14px}#panel{width:min(88%,460px);padding:clamp(16px,3vw,30px);text-align:center;border:4px solid #302b36;border-radius:18px;background:linear-gradient(145deg,#fff0cf,#f4c58b);box-shadow:0 7px 0 #302b36,0 18px 45px #302b3688;color:#302b36;position:relative}#panel:before{content:"";position:absolute;inset:7px;border:1px dashed #c56b58;border-radius:10px;pointer-events:none}#panel h1{font-family:Georgia,serif;font-size:clamp(27px,5vw,49px);line-height:.98;margin:0 0 9px;color:#c94f4d;letter-spacing:-.04em;text-shadow:2px 2px 0 #302b36}#panel p{font-size:clamp(11px,1.5vw,15px);line-height:1.5;color:#49404a;margin:0 0 17px}#menuButtons{display:grid;gap:9px;width:min(100%,270px);margin:0 auto}#menuButtons button,.back{border:3px solid #302b36;border-radius:9px;padding:11px 18px;background:#4ba9a1;color:#fff8e7;font-weight:900;font-family:Georgia,serif;font-size:clamp(12px,1.5vw,16px);box-shadow:0 4px 0 #302b36;cursor:pointer}#menuButtons #play{background:#e56e59;color:#fff5dc;border:3px solid #302b36;box-shadow:0 4px 0 #302b36}#panel .sub{font-size:10px;font-weight:900;letter-spacing:.18em;color:#367e7c;margin-bottom:13px}#panel .info{font-size:clamp(12px,1.5vw,15px);text-align:left;line-height:1.8;margin:12px auto 18px;max-width:300px;color:#49404a}#panel .info b{color:#c34f4e}#panel .back{background:#4ba9a1}#rotate{display:none;position:fixed;inset:0;z-index:99;background:linear-gradient(145deg,#302b36,#b85f59);color:#fff0cf;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:28px;font-weight:900;font-size:clamp(18px,5vw,26px);font-family:Georgia,serif}#rotate .phone{font-size:64px;display:block;animation:turnphone 1.8s ease-in-out infinite alternate}#rotate small{font-size:13px;font-weight:500;color:#fff0cf}@keyframes turnphone{from{transform:rotate(0)}to{transform:rotate(-90deg)}}@media(orientation:portrait){#rotate{display:flex}}
 </style>
 </head>
 <body>
 <div id="game"><div id="frame">
 <canvas id="c" width="960" height="540" aria-label="Jogo Guardião da Cidade"></canvas>
 <div id="hud"><div id="brand">✦ GUARDIÃO DA CIDADE</div><div id="portraitHUD"><span class="portraitFace">A</span><span class="heartRow">♥ ♥ ♥ ♥ ♥</span></div><div id="mission">MISSÃO 01 · Conheça o bairro</div><div id="stats">ENERGIA <span id="energy">100</span>%　✦ <span id="score">0</span></div><div id="hint">A / D ou ◀ ▶ para andar · ESPAÇO para saltar</div></div>
-<div id="controls"><div class="cluster left"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="cluster right"><button class="ctl small" data-key="attack">✦</button><button class="ctl" data-key="jump">↑</button></div></div>
+<div id="controls"><div class="cluster left"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="cluster right"><button class="ctl small" data-key="attack">✦</button><button class="ctl small power" data-key="power">⚡</button><button class="ctl" data-key="jump">↑</button></div></div>
 <div id="start"><div id="panel"><div class="sub">UMA AVENTURA 2D</div><h1>GUARDIÃO<br>DA CIDADE</h1><p>Uma cidade precisa de um herói. Sua história começa agora.</p><div id="menuButtons"><button id="play">▶ JOGAR</button><button id="showControls">⌨ CONTROLES</button><button id="showCredits">✦ CRÉDITOS</button></div></div></div>
 <div id="rotate"><span class="phone">▰</span>VIRE O CELULAR<br>PARA JOGAR DEITADO<small>O Guardião da Cidade foi feito para a tela horizontal.</small></div>
 </div></div>
@@ -23,9 +23,9 @@ const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),W=960,H=54
 const paperCtx=paperTile.getContext('2d'),paperPixels=paperCtx.createImageData(96,96);
 for(let i=0;i<paperPixels.data.length;i+=4){const n=((i*17+Math.floor(i/4)*13)%37);paperPixels.data[i]=118;paperPixels.data[i+1]=91;paperPixels.data[i+2]=65;paperPixels.data[i+3]=n;}
 paperCtx.putImageData(paperPixels,0,0);const paperPattern=ctx.createPattern(paperTile,'repeat');
-const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=painted-city-v4';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg?v=painted-city-v4';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg?v=painted-city-v4';
+const keys={left:false,right:false,jump:false,attack:false,power:false};let running=false,cam=0,score=0,energy=100,tick=0;const particles=[];let combo=0,comboTimer=0,shake=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=painted-city-v4';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg?v=painted-city-v4';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg?v=painted-city-v4';
 const world=5000,ground=438;
-const hero={x:100,y:ground-82,w:42,h:82,vx:0,vy:0,ground:true,face:1,attack:0,power:0};
+const hero={x:100,y:ground-82,w:42,h:82,vx:0,vy:0,ground:true,face:1,attack:0,power:0,powerCooldown:0,land:0,wasGround:true};
 const platforms=[{x:470,y:360,w:170,h:18},{x:820,y:315,w:155,h:18},{x:1190,y:365,w:180,h:18},{x:1590,y:330,w:190,h:18},{x:2060,y:365,w:170,h:18},{x:2540,y:315,w:190,h:18},{x:3090,y:355,w:180,h:18},{x:3650,y:315,w:190,h:18},{x:4230,y:360,w:200,h:18}];
 const npc=[{x:1740,y:ground-62,name:'WILLIAN',sprite:2},{x:2470,y:ground-62,name:'KUBASKI',sprite:0},{x:3330,y:ground-62,name:'PANQUEVES',sprite:1}];
 // Inimigos cartoon: patrulham o bairro e podem ser derrotados com o ataque ✦
@@ -132,20 +132,24 @@ function drawHero(){
  const x=hero.x-cam,y=hero.y;
  const moving=Math.abs(hero.vx)>.35;
  let row=0,frame=0;
- if(hero.attack>0){row=3;frame=Math.min(5,Math.floor((18-hero.attack)/3));}
- else if(!hero.ground){row=2;frame=Math.min(5,Math.floor(tick/3)%6);}
- else if(moving){row=1;frame=Math.floor(tick/3)%6;}
- else{row=0;frame=Math.floor(tick/16)%6;}
+ if(hero.power>0){row=3;frame=Math.min(5,Math.floor((24-hero.power)/4));}
+ else if(hero.attack>0){row=3;frame=Math.min(5,Math.floor((20-hero.attack)/3));}
+ else if(!hero.ground){row=2;frame=hero.vy< -5?0:hero.vy< -1?1:hero.vy<3?2:hero.vy<7?3:4;}
+ else if(moving){row=1;frame=Math.floor(tick/2.5)%6;}
+ else{row=0;frame=Math.floor(tick/18)%6;}
  if(heroArt.complete&&heroArt.naturalWidth){
   ctx.save();
   if(hero.face<0){ctx.translate(x+21,0);ctx.scale(-1,1);ctx.translate(-(x+21),0);}
+  const stretch=!hero.ground?1.06:hero.land>0?.91:1;
+  ctx.translate(x+21,y+55);ctx.rotate(hero.ground?Math.sin(tick*.08)*Math.min(.035,Math.abs(hero.vx)*.006):Math.max(-.12,Math.min(.12,hero.vy*.012)));ctx.scale(1,stretch);ctx.translate(-(x+21),-(y+55));
   ctx.drawImage(heroArt,frame*128,row*160,128,160,x-22,y-25,88,110);
   ctx.restore();
  }else{
   ctx.fillStyle='#26364b55';ctx.beginPath();ctx.ellipse(x+22,ground+7,24,6,0,0,7);ctx.fill();
   rr(x+5,y+15,32,45,9,'#176b83');rr(x+8,y-2,27,25,9,'#bd805f');rr(x+4,y-7,34,15,8,'#202b3b');rr(x+1,y+58,17,23,5,'#203d68');rr(x+23,y+58,17,23,5,'#203d68');
  }
- if(hero.power>0){ctx.strokeStyle='#68fff0';ctx.lineWidth=3;ctx.shadowColor='#68fff0';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(x+21,y+34,43+Math.sin(tick*.3)*4,0,7);ctx.stroke();ctx.shadowBlur=0;}
+ if(hero.power>0){ctx.strokeStyle='#68fff0';ctx.lineWidth=5;ctx.shadowColor='#68fff0';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(x+21,y+34,43+Math.sin(tick*.3)*7,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x+21,y+34,31+Math.cos(tick*.35)*5,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
+ if(hero.attack>0){ctx.save();ctx.translate(x+21,y+42);ctx.scale(hero.face,1);ctx.strokeStyle='#fff0cf';ctx.lineWidth=5;ctx.lineCap='round';ctx.shadowColor='#e86c59';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(24,-5,28,-1.15,.8);ctx.stroke();ctx.restore();}
 }function drawNPC(){
  npc.forEach((n,i)=>{
   const x=n.x-cam;if(x<-70||x>W+70)return;
@@ -175,36 +179,43 @@ function drawHero(){
   ctx.fillStyle='#fff0cf';ctx.font='900 9px Georgia';ctx.textAlign='center';ctx.fillText('CAPANGA',x+19,ground-111);ctx.textAlign='left';if(e.flash>0)e.flash--;
  });
 }
-function draw(){drawCity();drawNPC();drawEnemies();drawHero();ctx.fillStyle='#fff0cf';ctx.font='900 12px Georgia';ctx.shadowColor='#302b36';ctx.shadowBlur=4;ctx.fillText('BAIRRO DO SOL',W-145,H-18);ctx.shadowBlur=0;ctx.fillStyle='#302b36';ctx.fillRect(0,H-4,W,4);ctx.fillStyle='#e9bd6f';ctx.fillRect(0,H-4,W*.32,H>0?4:0);if(hero.x>world-300){ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText('FIM DO PRIMEIRO TRECHO!',W/2-150,120);}}
+function drawParticles(){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;if(p.kind==='ring'){ctx.strokeStyle=p.color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x-cam,p.y,p.r*(1+(p.max-p.life)*.12),0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(p.x-cam,p.y,p.r,0,Math.PI*2);ctx.fill();}if(p.life<=0)particles.splice(i,1);}ctx.globalAlpha=1;}
+function burst(x,y,color,count=12){for(let i=0;i<count;i++){const a=Math.PI*2*i/count+Math.random()*.25,sp=1.5+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,g:.12,life:22+Math.random()*12,max:34,r:2+Math.random()*3,color,kind:Math.random()<.18?'ring':'dot'});}}
+function draw(){drawCity();drawParticles();drawNPC();drawEnemies();drawHero();ctx.fillStyle='#fff0cf';ctx.font='900 12px Georgia';ctx.shadowColor='#302b36';ctx.shadowBlur=4;ctx.fillText('BAIRRO DO SOL',W-145,H-18);ctx.shadowBlur=0;ctx.fillStyle='#302b36';ctx.fillRect(0,H-4,W,4);ctx.fillStyle='#e9bd6f';ctx.fillRect(0,H-4,W*.32,H>0?4:0);if(hero.x>world-300){ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText('FIM DO PRIMEIRO TRECHO!',W/2-150,120);}}
 function update(){
  if(!running)return;tick++;
- let move=(keys.right?1:0)-(keys.left?1:0),target=move*5.1;
+ let move=(keys.right?1:0)-(keys.left?1:0),target=move*(hero.power>0?8.2:5.7);
  hero.vx+=(target-hero.vx)*(move?.19:.16);
  if(!move&&Math.abs(hero.vx)<.12)hero.vx=0;
  if(move)hero.face=move;
  hero.x=Math.max(15,Math.min(world-80,hero.x+hero.vx));
- hero.vy+=.62;let oldY=hero.y;hero.y+=hero.vy;hero.ground=false;
+ hero.vy+=.58;let oldY=hero.y;hero.y+=hero.vy;hero.ground=false;
  if(hero.y+hero.h>=ground){hero.y=ground-hero.h;hero.vy=0;hero.ground=true;}
  platforms.forEach(p=>{if(hero.x+hero.w>p.x&&hero.x<p.x+p.w&&oldY+hero.h<=p.y+8&&hero.y+hero.h>=p.y&&hero.vy>=0){hero.y=p.y-hero.h;hero.vy=0;hero.ground=true;}});
- if(keys.jump&&hero.ground){hero.vy=-12.5;hero.ground=false;keys.jump=false;}
- if(keys.attack&&hero.attack<=0){hero.attack=18;score+=5;document.getElementById('score').textContent=score;keys.attack=false;}
+ if(keys.jump&&hero.ground){hero.vy=-13.4;hero.ground=false;hero.land=0;burst(hero.x+21,hero.y+hero.h,'#fff0cf',7);keys.jump=false;}
+ if(hero.wasGround===false&&hero.ground){hero.land=9;burst(hero.x+21,hero.y+hero.h,'#d8a879',10);shake=3;}
+ hero.wasGround=hero.ground;if(hero.land>0)hero.land--;
+ if(keys.attack&&hero.attack<=0&&hero.power<=0){hero.attack=20;combo=(combo%3)+1;comboTimer=55;score+=5;document.getElementById('score').textContent=score;keys.attack=false;}
+ if(comboTimer>0)comboTimer--;else combo=0;
+ if(keys.power&&hero.powerCooldown<=0&&hero.power<=0){hero.power=24;hero.powerCooldown=150;hero.attack=0;hero.vx=hero.face*9;shake=7;burst(hero.x+21,hero.y+40,'#68fff0',26);keys.power=false;}
+ if(hero.powerCooldown>0)hero.powerCooldown--;
  if(hero.attack>0){
   // Atinge apenas inimigos próximos e à frente do herói.
-  if(hero.attack===12){
+  if(hero.attack===13){
    enemies.forEach(e=>{
     if(!e.alive||e.hit>0)return;
     const dx=e.x-(hero.x+hero.w/2);
     const close=Math.abs(dx)<76&&Math.abs((e.y+e.h)-(hero.y+hero.h))<72;
     const inFront=hero.face>0?dx>-12:dx<12;
     if(close&&inFront){
-     e.hp--;e.hit=24;e.flash=8;
+     e.hp-=combo===3?2:1;e.hit=24;e.flash=8;burst(e.x+19,e.y+25,'#ffd27d',12);shake=4;
      if(e.hp<=0){e.alive=false;score+=25;document.getElementById('score').textContent=score;}
     }
    });
   }
   hero.attack--;
  }
- if(hero.power>0)hero.power--;
+ if(hero.power>0){if(hero.power===17){enemies.forEach(e=>{if(!e.alive)return;const dx=e.x-(hero.x+hero.w/2);if(Math.abs(dx)<155&&Math.abs(e.y-hero.y)<100){e.hp-=2;e.hit=30;e.flash=12;burst(e.x+19,e.y+24,'#68fff0',18);if(e.hp<=0){e.alive=false;score+=25;document.getElementById('score').textContent=score;}}});}hero.power--;}
  enemies.forEach(e=>{
   if(!e.alive)return;
   if(e.hit>0)e.hit--;
@@ -222,16 +233,17 @@ function update(){
 function loop(){update();draw();requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle('on',v));}
 document.querySelectorAll('.ctl').forEach(b=>{let k=b.dataset.key;const down=e=>{e.preventDefault();setKey(k,true)};const up=e=>{e.preventDefault();setKey(k,false)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);});
-window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',true);if(['ArrowRight','d','D'].includes(e.key))setKey('right',true);if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();setKey('jump',true)}if(e.key==='x'||e.key==='X')setKey('attack',true);});
-window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',false);if(['ArrowRight','d','D'].includes(e.key))setKey('right',false);if([' ','ArrowUp','w','W'].includes(e.key))setKey('jump',false);if(e.key==='x'||e.key==='X')setKey('attack',false);});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',true);if(['ArrowRight','d','D'].includes(e.key))setKey('right',true);if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();setKey('jump',true)}if(e.key==='x'||e.key==='X')setKey('attack',true);if(e.key==='c'||e.key==='C')setKey('power',true);});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',false);if(['ArrowRight','d','D'].includes(e.key))setKey('right',false);if([' ','ArrowUp','w','W'].includes(e.key))setKey('jump',false);if(e.key==='x'||e.key==='X')setKey('attack',false);if(e.key==='c'||e.key==='C')setKey('power',false);});
 const start=document.getElementById('start'),panel=document.getElementById('panel');
 function showMain(){panel.innerHTML='<div class="sub">UMA AVENTURA 2D</div><h1>GUARDIÃO<br>DA CIDADE</h1><p>Uma cidade precisa de um herói. Sua história começa agora.</p><div id="menuButtons"><button id="play">▶ JOGAR</button><button id="showControls">⌨ CONTROLES</button><button id="showCredits">✦ CRÉDITOS</button></div>';document.getElementById('play').onclick=begin;document.getElementById('showControls').onclick=showControls;document.getElementById('showCredits').onclick=showCredits;}
 function begin(){running=true;start.style.display='none';document.getElementById('controls').style.display='block';try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
-function showControls(){panel.innerHTML='<div class="sub">COMO JOGAR</div><h1>CONTROLES</h1><div class="info"><b>◀ ▶</b> Andar para os lados<br><b>↑ / ESPAÇO</b> Pular<br><b>✦ / X</b> Ataque especial<br><b>A / D</b> Movimentar no teclado<br><b>Toque e segure</b> os botões na tela para jogar no celular.</div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
+function showControls(){panel.innerHTML='<div class="sub">COMO JOGAR</div><h1>CONTROLES</h1><div class="info"><b>◀ ▶</b> Andar para os lados<br><b>↑ / ESPAÇO</b> Pular<br><b>✦ / X</b> Combo de ataques (toque repetido)<br><b>⚡ / C</b> Poder de energia em área<br><b>A / D</b> Movimentar no teclado<br><b>Toque e segure</b> os botões na tela para jogar no celular.</div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 function showCredits(){panel.innerHTML='<div class="sub">EQUIPE DO PROJETO</div><h1>CRÉDITOS</h1><div class="info"><b>GUARDIÃO DA CIDADE</b><br>Conceito e protagonista: você<br>Desenvolvimento: projeto independente com assistência de IA<br>Estilo: aventura Cartoon 2D<br><br><b>OBRIGADO POR JOGAR!</b></div><button class="back" id="back">VOLTAR AO MENU</button>';document.getElementById('back').onclick=showMain;}
 document.getElementById('play').onclick=begin;
 document.getElementById('showControls').onclick=showControls;
 document.getElementById('showCredits').onclick=showCredits;
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('dragstart',e=>e.preventDefault());document.addEventListener('copy',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 loop();
 })();
 </script>
