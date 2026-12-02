@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 2 · PERSONAGEM 3D + FIM DE TARDE</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 2 · ZOOM, CIDADE E NPCs</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.1 · GOLDEN HOUR + PERSONAGEM 3D</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.2 · ZOOM + CIDADE VIVA</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="crosshair"></div><div id="mapPanel"><canvas id="miniMap" width="256" height="256"></canvas></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action" id="kick">CHUTAR</button><button class="action primary" id="run">CORRER</button></div></div>
@@ -88,6 +88,51 @@ box(1,.1,8,white,-84.5,.1,43,false);box(1,.1,8,white,-37.5,.1,43,false);box(5,3,
 building(-61,67,27,13,9,0xe7dfc9,'');const sign=box(12,1,.35,mat(0x236a4b),-61,8,60,false);
 function car(x,z,color){const c=box(3.8,1.1,1.9,mat(color,.5,.15),x,.85,z);box(2.1,.8,1.65,glass,x,1.55,z-.05);for(const wx of [-1.2,1.2])for(const wz of [-1,1]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),mat(0x20252a));wh.rotation.z=Math.PI/2;wh.position.set(x+wx,.45,z+wz*.72);scene.add(wh)}}
 car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
+/* NPCs locais: moradores caminhando em pequenos trajetos, com ciclo de pernas e braços. */
+const npcList=[];
+function createNPC(x,z,shirtColor,pantsColor,phase){
+ const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+ const bodyMat=mat(shirtColor),pantsMat=mat(pantsColor),skinMat=mat(0x9a7055),hairMat=mat(0x30251f),shoeMat=mat(0x30343a);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.48,6,10),bodyMat);torso.position.y=1.22;torso.castShadow=true;root.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.16,14,12),skinMat);head.position.y=1.83;head.castShadow=true;root.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.165,14,10,0,Math.PI*2,0,Math.PI*.55),hairMat);hair.position.y=1.88;root.add(hair);
+ const limbs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.12,.88,0);root.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.31,5,8),pantsMat);thigh.position.y=-.2;leg.add(thigh);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.25),shoeMat);foot.position.set(0,-.42,-.055);leg.add(foot);
+  const arm=new THREE.Group();arm.position.set(side*.28,1.48,0);root.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.28,5,8),bodyMat);sleeve.position.y=-.17;arm.add(sleeve);
+  limbs.push({leg,arm,side});
+ }
+ npcList.push({root,limbs,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9});
+}
+createNPC(-5,-15,0x3978b7,0x26384a,1);
+createNPC(14,16,0xc77c42,0x394a65,2);
+createNPC(-18,15,0x8b5ca7,0x292e37,3);
+createNPC(37,-9,0xd1d4d1,0x486b53,4);
+createNPC(-43,7,0xd0a34d,0x343a47,5);
+createNPC(5,34,0x4d9b83,0x39465a,6);
+function updateNPCs(dt,time){
+ for(const n of npcList){
+  const t=time*n.speed+n.phase,dx=Math.cos(t)*n.range,dz=Math.sin(t*.72)*n.range;
+  n.root.position.x=n.originX+dx;n.root.position.z=n.originZ+dz;
+  n.root.rotation.y=Math.atan2(-Math.sin(t)*n.range*.72,-Math.sin(t)*n.range);
+  const gait=Math.sin(t*5)*.42;
+  for(const l of n.limbs){l.leg.rotation.x=gait*l.side;l.arm.rotation.x=-gait*l.side*.75}
+ }
+}
+
+/* Mais leitura urbana: calçadas, meio-fio, faixas de pedestres e fachadas detalhadas. */
+const curbMat=mat(0xb8b6a8),asphaltMark=mat(0xe8dfc2);
+for(const z of [-13,13]){box(2,.24,230,curbMat,z>0?10:-10,.08,0,false)}
+for(const x of [-13,13]){box(230,.24,2,curbMat,0,.08,x,false)}
+for(let i=-3;i<=3;i++){box(.72,.035,4.2,asphaltMark,i*1.15,.035,-8.2,false);box(.72,.035,4.2,asphaltMark,i*1.15,.035,8.2,false)}
+for(let i=-3;i<=3;i++){box(4.2,.035,.72,asphaltMark,-8.2,.035,i*1.15,false);box(4.2,.035,.72,asphaltMark,8.2,.035,i*1.15,false)}
+// Entradas, vitrines e toldos para os prédios deixarem de parecer caixas lisas.
+function facadeDetail(x,z,w,h,color){const signMat=mat(color,.75);box(Math.min(w*.72,7),.58,.16,signMat,x,h*.58,z-.12,false);box(1.5,2.35,.12,mat(0x6a4935),x-w*.22,1.18,z-.15,false);box(2.2,.18,.75,mat(0x9b6748),x,3.05,z-w*.5-.55,false);for(let k=-1;k<=1;k++){box(.08,1.4,.1,dark,x+k*2.1,4.4,z-w*.5-.08,false)}}
+facadeDetail(-25,-23,17,13,0x2f795b);facadeDetail(25,-25,20,17,0x9a6345);facadeDetail(-29,25,17,11,0x567b91);facadeDetail(30,28,19,15,0x4b775e);
+
 // Avatar personalizado ADRYAN: porte alto/atlético, cabelo escuro curto e uniforme de futebol.
 const player=new THREE.Group();scene.add(player);
 const fallbackVisual=new THREE.Group();player.add(fallbackVisual);const upperBody=new THREE.Group();fallbackVisual.add(upperBody);
@@ -149,11 +194,18 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasic
 player.position.set(0,0,5);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,24,18),new THREE.MeshStandardMaterial({color:0xf5f3e9,roughness:.62}));ball.position.set(-55,.33,40);ball.castShadow=true;scene.add(ball);
 let ballVX=0,ballVY=0,ballVZ=0,ballSpin=0;const cloudGroups=[];function createCloud(x,y,z,scale){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xf2f5f2,roughness:1,transparent:true,opacity:.82,depthWrite:false});for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),m);puff.position.set((i-2)*.8,(i%2)*.18,Math.sin(i*1.7)*.2);puff.scale.set(1.1,.38,.62);g.add(puff)}g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);cloudGroups.push(g)}for(let i=0;i<9;i++)createCloud(-110+i*27,34+(i%3)*4,-95+(i%4)*53,.8+(i%3)*.28);
-let yaw=0,pitchCam=-.12,first=false,running=false,jumpV=0,onGround=true,moveX=0,moveY=0,keys={},lookTouch=null,stickTouch=null,toastTimer;
+let yaw=0,pitchCam=-.12,first=false,cameraDistance=6.4,running=false,jumpV=0,onGround=true,moveX=0,moveY=0,keys={},lookTouch=null,stickTouch=null,toastTimer;
 let velocityX=0,velocityZ=0,walkT=0,idleT=0,worldTime=.34,qualityTimer=0,fpsFrames=0,fpsTime=0,missionStage=0,missionComplete=false;
 function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.opacity=0,2100)}
 function setCamera(){document.querySelector('#cam').textContent='CÂMERA: '+(first?'1ª PESSOA':'3ª PESSOA');document.querySelector('#crosshair').style.opacity=first?.8:.15}
 document.querySelector('#cam').onclick=()=>{first=!first;setCamera();toast(first?'Visão em primeira pessoa':'Visão em terceira pessoa')};
+function setZoom(v){cameraDistance=THREE.MathUtils.clamp(v,2.6,12);toast('Zoom '+(cameraDistance<4?'próximo':cameraDistance>9?'distante':'padrão'))}
+document.querySelector('#zoomIn').onclick=()=>setZoom(cameraDistance-.8);
+document.querySelector('#zoomOut').onclick=()=>setZoom(cameraDistance+.8);
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();setZoom(cameraDistance+Math.sign(e.deltaY)*.65)},{passive:false});
+let pinchStart=0,pinchDistance=0;
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=cameraDistance;pinchDistance=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchStart-(d-pinchDistance)*.018)}},{passive:true});
 const mapPanel=document.querySelector('#mapPanel'),mapCtx=document.querySelector('#miniMap').getContext('2d');document.querySelector('#map').onclick=()=>mapPanel.classList.toggle('open');
 document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();if(onGround){jumpV=7.2;onGround=false}};
 function kickBall(){const dx=ball.position.x-player.position.x,dz=ball.position.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){toast('Chegue mais perto da bola para chutar.');return}const dir=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));ballVX=dir.x*(running?13:10)+velocityX*.35;ballVZ=dir.z*(running?13:10)+velocityZ*.35;ballVY=4.2;missionComplete=true;missionStage=3;document.querySelector('#mission').innerHTML='<b>MISSÃO CONCLUÍDA · 03</b>Bom chute! Explore a cidade e volte a treinar.';toast('CHUTE!')}
@@ -199,8 +251,8 @@ const bob=!onGround?.10:(moving?Math.abs(Math.sin(walkT*2))*(runningNow?.055:.02
 upperBody.position.y+=(bob-upperBody.position.y)*fade;upperBody.rotation.x+=((moving?(runningNow?-.095:-.025):Math.sin(idleT*1.3)*.01)-upperBody.rotation.x)*fade;upperBody.rotation.z+=((moving?Math.sin(walkT)*.028:Math.sin(idleT*.8)*.006)-upperBody.rotation.z)*fade;torso.rotation.x+=((moving?(runningNow?-.025:-.01):0)-torso.rotation.x)*fade;
 headGroup.rotation.z+=((moving?Math.sin(walkT)*.018:Math.sin(idleT*.7)*.012)-headGroup.rotation.z)*fade;headGroup.rotation.x+=((moving?-.025:Math.sin(idleT*1.4)*.012)-headGroup.rotation.x)*fade;
 jumpV-=19*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
-if(first){const target=new THREE.Vector3(player.position.x,player.position.y+2.22,player.position.z);camera.position.lerp(target,1-Math.exp(-18*dt));camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.58,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*6.4,2.55+pitchCam*2.1,Math.cos(yaw)*6.4),desired=target.clone().add(offset);updateCamera(target,desired)}
-updateBall(dt);drawMiniMap();
+if(first){const target=new THREE.Vector3(player.position.x,player.position.y+2.22,player.position.z);camera.position.lerp(target,1-Math.exp(-18*dt));camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.58,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,1.15+cameraDistance*.22+pitchCam*2.1,Math.cos(yaw)*cameraDistance),desired=target.clone().add(offset);updateCamera(target,desired)}
+updateBall(dt);updateNPCs(dt,clock.elapsedTime);drawMiniMap();
 fpsFrames++;fpsTime+=dt;qualityTimer+=dt;if(qualityTimer>3){const fps=fpsFrames/fpsTime;if(fps<38&&renderer.getPixelRatio()>.72){renderer.setPixelRatio(Math.max(.72,renderer.getPixelRatio()-.15));renderer.setSize(innerWidth,innerHeight,false);sun.shadow.mapSize.set(512,512);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.needsUpdate=true}else if(fps>56&&renderer.getPixelRatio()<Math.min(devicePixelRatio,1.2)){renderer.setPixelRatio(Math.min(devicePixelRatio,renderer.getPixelRatio()+.05));renderer.setSize(innerWidth,innerHeight,false)}fpsFrames=0;fpsTime=0;qualityTimer=0}
 renderer.render(scene,camera);bar.style.width='100%'}
 setCamera();animate();setTimeout(()=>{loading.style.opacity=0;setTimeout(()=>loading.remove(),500);toast('Explore a cidade, encontre a bola e chute!')},700);
