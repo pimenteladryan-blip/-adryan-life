@@ -29,13 +29,13 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.3 · NPCs INTERATIVOS</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.4 · PROTAGONISTA PRÓPRIO + NPCs DETALHADOS</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.3 · PESSOAS INTERATIVAS</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.4 · NOVOS PERSONAGENS</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><canvas id="miniMap" width="256" height="256"></canvas></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action" id="talk">FALAR</button><button class="action" id="kick">CHUTAR</button><button class="action primary" id="run">CORRER</button></div></div>
- <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div><div id="credits">Personagem-base: CesiumMan · Cesium · CC BY 4.0</div>
+ <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div><div id="credits">Protagonista: Adryan · modelo GLB do projeto</div>
 </div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -92,17 +92,24 @@ car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
 const npcList=[];
 function createNPC(x,z,shirtColor,pantsColor,phase){
  const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
- const bodyMat=mat(shirtColor),pantsMat=mat(pantsColor),skinMat=mat(0x9a7055),hairMat=mat(0x30251f),shoeMat=mat(0x30343a);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.48,6,10),bodyMat);torso.position.y=1.22;torso.castShadow=true;root.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.16,14,12),skinMat);head.position.y=1.83;head.castShadow=true;root.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.165,14,10,0,Math.PI*2,0,Math.PI*.55),hairMat);hair.position.y=1.88;root.add(hair);
+ const bodyMat=mat(shirtColor,.78),pantsMat=mat(pantsColor,.84),skinMat=mat(0x9a7055,.9),hairMat=mat(0x30251f,.9),shoeMat=mat(0x252b31,.72),detailMat=mat(0x17191c,.55);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.225,.48,8,12),bodyMat);torso.position.y=1.22;torso.castShadow=true;root.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.13,10),skinMat);neck.position.y=1.62;root.add(neck);
+ const headGroup=new THREE.Group();headGroup.position.set(0,1.82,0);root.add(headGroup);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),skinMat);head.scale.set(.94,1.08,.94);head.castShadow=true;headGroup.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.166,18,12,0,Math.PI*2,0,Math.PI*.58),hairMat);hair.position.y=.035;headGroup.add(hair);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),skinMat);nose.position.set(0,-.005,-.151);nose.scale.set(.8,1,1.2);headGroup.add(nose);
+ for(const eyeSide of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),detailMat);eye.position.set(eyeSide*.052,.025,-.145);headGroup.add(eye)}
  const limbs=[];
  for(const side of [-1,1]){
   const leg=new THREE.Group();leg.position.set(side*.12,.88,0);root.add(leg);
-  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.31,5,8),pantsMat);thigh.position.y=-.2;leg.add(thigh);
-  const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.25),shoeMat);foot.position.set(0,-.42,-.055);leg.add(foot);
-  const arm=new THREE.Group();arm.position.set(side*.28,1.48,0);root.add(arm);
-  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.28,5,8),bodyMat);sleeve.position.y=-.17;arm.add(sleeve);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.083,.29,6,9),pantsMat);thigh.position.y=-.19;leg.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.057,.22,5,8),pantsMat);shin.position.y=-.39;leg.add(shin);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.105,.27),shoeMat);foot.position.set(0,-.52,-.075);leg.add(foot);
+  const arm=new THREE.Group();arm.position.set(side*.27,1.48,0);root.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.078,.25,6,9),bodyMat);sleeve.position.y=-.15;arm.add(sleeve);
+  const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.052,.22,5,8),skinMat);forearm.position.y=-.37;arm.add(forearm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.052,9,8),skinMat);hand.position.y=-.51;arm.add(hand);
   limbs.push({leg,arm,side});
  }
  npcList.push({root,limbs,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9});
@@ -164,7 +171,7 @@ function makeArm(x,sign){const shoulder=new THREE.Group();shoulder.position.set(
 const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
 const assetStatus={character:false,trees:false,vehicle:false,props:false};
 let avatarMixer=null,avatarActions={},activeAvatarAction=null,externalAvatar=null;
-function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.walk||Object.values(avatarActions)[0];if(!a)return;if(kind==='idle'){if(activeAvatarAction){activeAvatarAction.paused=true}return}if(a!==activeAvatarAction){if(activeAvatarAction)activeAvatarAction.fadeOut(.18);a.reset().fadeIn(.18).play();activeAvatarAction=a}a.paused=false;a.timeScale=kind==='run'?1.22:kind==='walk'?.88:1;}
+function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.idle||avatarActions.walk||Object.values(avatarActions)[0];if(!a)return;if(a!==activeAvatarAction){if(activeAvatarAction)activeAvatarAction.fadeOut(.2);a.reset().fadeIn(.2).play();activeAvatarAction=a}a.paused=false;a.timeScale=kind==='run'?1.08:kind==='walk'?.92:kind==='jump'?1:1;}
 function addTreeCopies(source,positions,targetHeight){
  source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source),height=bounds.getSize(new THREE.Vector3()).y;
  for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
@@ -173,25 +180,30 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- // Primeiro personagem humano externo: modelo oficial Khronos CesiumMan, com malha,
- // esqueleto, skinning e animação. O avatar procedural permanece como fallback.
- const humanUrl='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
+ // Protagonista próprio do projeto. O fallback procedural continua ativo até
+ // o GLB terminar de carregar e suas animações serem preparadas.
+ const humanUrl='./assets/adryan_personagem.glb';
  assetLoader.load(humanUrl,g=>{
    try{
-     const root=g.scene;normalizeModel(root,2.12);root.position.set(0,0,0);root.rotation.y=Math.PI;
-     root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-     player.add(root);externalAvatar=root;fallbackVisual.visible=false;assetStatus.character=true;
+     const root=g.scene;normalizeModel(root,1.96);root.position.set(0,0,0);root.rotation.y=Math.PI;
+     root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
+     player.add(root);externalAvatar=root;
      if(g.animations&&g.animations.length){
        avatarMixer=new THREE.AnimationMixer(root);
        for(const clip of g.animations){
-         const key=/run/i.test(clip.name)?'run':/walk/i.test(clip.name)?'walk':/idle/i.test(clip.name)?'idle':clip.name.toLowerCase();
-         avatarActions[key]=avatarMixer.clipAction(clip);
+         const name=clip.name.toLowerCase();
+         const key=name.includes('run')?'run':name.includes('walk')?'walk':name.includes('jump')?'jump':name.includes('idle')?'idle':name;
+         const action=avatarMixer.clipAction(clip);
+         if(key==='jump'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true}
+         else action.setLoop(THREE.LoopRepeat,Infinity);
+         avatarActions[key]=action;
        }
-       const first=Object.values(avatarActions)[0];if(first){first.play();first.paused=true;activeAvatarAction=first}
+       if(avatarActions.idle){avatarActions.idle.play();activeAvatarAction=avatarActions.idle}
      }
-     toast('Novo personagem 3D carregado!');
-   }catch(err){console.warn('Não foi possível preparar o personagem externo:',err)}
- },undefined,err=>console.warn('Modelo humano externo indisponível. Mantendo personagem local.',err));
+     fallbackVisual.visible=false;assetStatus.character=true;
+     toast('Protagonista ADRYAN carregado!');
+   }catch(err){console.warn('Falha ao preparar o protagonista GLB. Mantendo fallback.',err)}
+ },undefined,err=>console.warn('GLB do protagonista não encontrado em ./assets/adryan_personagem.glb. Mantendo personagem local.',err));
 }
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
