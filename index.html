@@ -94,6 +94,7 @@ function addTreeCopies(source,positions,targetHeight){
  source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source),height=bounds.getSize(new THREE.Vector3()).y;
  for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
 }
+const assetLoader=new GLTFLoader();
 function loadEnvironmentAssets(){
  assetLoader.load('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb',gltf=>{
   const truck=gltf.scene;truck.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(truck),size=bounds.getSize(new THREE.Vector3());
