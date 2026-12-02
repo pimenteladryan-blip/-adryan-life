@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b27">
+<title>ADRYAN LIFE</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9cc8df;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}canvas{display:block}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(145deg,#102536,#1d4b55);color:#fff;text-align:center;padding:24px}#loading h1{font-size:clamp(32px,9vw,64px);letter-spacing:.08em;margin:0 0 8px}#loading p{color:#c8e2e6}#bar{height:5px;width:min(260px,70vw);background:#45616a;border-radius:8px;overflow:hidden;margin:22px auto}#bar i{display:block;width:0;height:100%;background:#9de2a6;transition:width .2s}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 8px #10202a}#top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.glass{background:#10212dbb;border:1px solid #ffffff2a;backdrop-filter:blur(12px);border-radius:14px;padding:9px 12px;box-shadow:0 6px 22px #0002}.brand{font-weight:900;letter-spacing:.12em;font-size:14px}.sub{font-size:10px;color:#c6d8df;margin-top:2px}.pill{font-size:11px;font-weight:700}.right{display:flex;gap:7px;pointer-events:auto}.uiBtn{border:1px solid #ffffff40;color:#fff;background:#10212dcc;border-radius:12px;padding:10px 12px;font-weight:800;font-size:11px;backdrop-filter:blur(10px)}
+#mission{position:absolute;left:12px;top:76px;max-width:210px;font-size:11px;line-height:1.45}#mission b{color:#b9f1c4;display:block;font-size:10px;letter-spacing:.1em;margin-bottom:4px}
+#hint{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:11px;background:#10212d99;padding:7px 12px;border-radius:20px;opacity:.85;white-space:nowrap}
+#controls{position:absolute;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;height:150px;display:flex;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
+#stick{width:116px;height:116px;border-radius:50%;border:1px solid #ffffff55;background:#122b3a55;position:relative;pointer-events:auto;backdrop-filter:blur(5px)}
+#nub{position:absolute;width:48px;height:48px;border-radius:50%;left:34px;top:34px;background:#eaf8f0aa;border:2px solid #fff;box-shadow:0 3px 12px #0004}
+.actions{display:grid;grid-template-columns:62px 62px;gap:9px;align-items:end;pointer-events:auto}.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff70;background:#143448b8;color:#fff;font-weight:900;font-size:10px;backdrop-filter:blur(8px)}.action.primary{width:72px;height:72px;background:#287e56d9;border-color:#b7f4cc}
+#bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:9px;color:#e5f0f2;opacity:.8;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:175px;transform:translateX(-50%);background:#10212ddd;border:1px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:opacity .25s;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
+@media(min-width:800px){#controls{padding:0 34px}#stick{width:90px;height:90px}#nub{width:38px;height:38px;left:25px;top:25px}#mission{top:82px}}
+</style>
+</head>
+<body>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>PARTE 1 · PRIMEIROS PASSOS</small></div></div>
+<div id="hud">
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">PONTA GROSSA · MODO LIVRE</div></div><div class="right"><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
+ <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="crosshair"></div>
+ <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action primary" id="run">CORRER</button></div></div>
+ <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const loading=document.querySelector('#loading'),bar=document.querySelector('#bar i'),toastEl=document.querySelector('#toast');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,65,190);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f5ff,0x64734e,2.1));
+const sun=new THREE.DirectionalLight(0xfff0d7,3.1);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00025;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x6d9b62),road=mat(0x343e47),side=mat(0xc4c3ad),white=mat(0xf2f0df),dark=mat(0x263746),green=mat(0x2f8056),glass= new THREE.MeshStandardMaterial({color:0x83c3d3,roughness:.25,metalness:.2});
+function box(w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function ground(w,d,material,x=0,z=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,-.04,z);o.receiveShadow=true;scene.add(o);return o}
+ground(260,260,grass);
+ground(18,230,road,0,0);ground(230,16,road,0,0);
+ground(4,230,side,-11,0);ground(4,230,side,11,0);ground(230,4,side,0,-10);ground(230,4,side,0,10);
+for(let i=-105;i<=105;i+=10){box(.16,.025,1.2,mat(0xe5d9a5),0,.01,i,false);box(1.2,.025,.16,mat(0xe5d9a5),i,.012,0,false)}
+// Buildings around a walkable city block
+function building(x,z,w,d,h,color,label){const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
+building(-25,-23,17,16,13,0xd9d3c3,'');building(25,-25,20,15,17,0xe3d9c9,'');building(-29,25,17,18,11,0xd2dfd9,'');building(30,28,19,16,15,0xd5cbb9,'');building(-57,-8,15,20,20,0xabbec5,'');building(58,7,17,20,18,0xd5d2c8,'');
+building(-48,52,22,18,9,0xe2d8c7,'');building(48,-55,22,17,12,0xc8d6d1,'');
+function tree(x,z,s=1){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.32*s,2.3*s,7),mat(0x76533b));trunk.position.set(x,1.15*s,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45*s,1),mat(0x397b50));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.95*s,1),mat(0x4f925d));crown2.position.set(x+.55*s,3.45*s,z-.2*s);scene.add(crown2)}
+for(let i=0;i<24;i++){const a=i*2.399,r=34+(i%4)*7;tree(Math.cos(a)*r,Math.sin(a)*r,.8+(i%3)*.15)}
+// Football ground and school
+const pitch=ground(48,30,mat(0x397c4e),-61,43);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
+line(-61,28,48,.12);line(-61,58,48,.12);line(-85,43,.12,30);line(-37,43,.12,30);line(-61,43,.12,30);const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.95,48),lineMat);circle.rotation.x=-Math.PI/2;circle.position.set(-61,.04,43);scene.add(circle);
+box(1,.1,8,white,-84.5,.1,43,false);box(1,.1,8,white,-37.5,.1,43,false);box(5,3,.5,white,-85,1.5,43);box(5,3,.5,white,-37,1.5,43);
+building(-61,67,27,13,9,0xe7dfc9,'');const sign=box(12,1,.35,mat(0x236a4b),-61,8,60,false);
+function car(x,z,color){const c=box(3.8,1.1,1.9,mat(color,.5,.15),x,.85,z);box(2.1,.8,1.65,glass,x,1.55,z-.05);for(const wx of [-1.2,1.2])for(const wz of [-1,1]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),mat(0x20252a));wh.rotation.z=Math.PI/2;wh.position.set(x+wx,.45,z+wz*.72);scene.add(wh)}}
+car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
+// Player model
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0x9b684d),shirt=mat(0x2677a8),shorts=mat(0x202c3a),shoe=mat(0xe9e9e2),hair=mat(0x202020);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.8,5,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.48;head.castShadow=true;player.add(head);
+const haircap=new THREE.Mesh(new THREE.SphereGeometry(.365,16,8,0,Math.PI*2,0,Math.PI*.55),hair);haircap.position.y=2.55;player.add(haircap);
+const legL=box(.28,.85,.3,shorts,0,0,0),legR=box(.28,.85,.3,shorts,0,0,0);legL.position.set(-.23,.55,0);legR.position.set(.23,.55,0);player.add(legL,legR);
+const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,7),shirt),armR=armL.clone();armL.position.set(-.59,1.55,0);armR.position.set(.59,1.55,0);armL.rotation.z=-.16;armR.rotation.z=.16;player.add(armL,armR);
+const footL=box(.3,.18,.52,shoe,0,0,0),footR=footL.clone();footL.position.set(-.23,.15,-.12);footR.position.set(.23,.15,-.12);player.add(footL,footR);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
+player.position.set(0,0,5);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),mat(0xf4f1e8));ball.position.set(-55,.33,40);scene.add(ball);for(let i=0;i<5;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.12,6),dark);patch.position.set(-55+Math.cos(i*1.25)*.31,.35,40+Math.sin(i*1.25)*.31);scene.add(patch)}
+let yaw=0,pitchCam=-.12,first=false,running=false,jumpV=0,onGround=true,moveX=0,moveY=0,keys={},lookTouch=null,stickTouch=null,toastTimer;
+function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.opacity=0,2100)}
+function setCamera(){document.querySelector('#cam').textContent='CÂMERA: '+(first?'1ª PESSOA':'3ª PESSOA');document.querySelector('#crosshair').style.opacity=first?.8:.15}
+document.querySelector('#cam').onclick=()=>{first=!first;setCamera();toast(first?'Visão em primeira pessoa':'Visão em terceira pessoa')};
+document.querySelector('#map').onclick=()=>toast('Campo: noroeste · Escola: ao lado do campo · Centro: praça principal');
+document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();if(onGround){jumpV=7.2;onGround=false}};
+document.querySelector('#run').onpointerdown=()=>{running=true;document.querySelector('#run').style.background='#2b9c65'};document.querySelector('#run').onpointerup=()=>{running=false;document.querySelector('#run').style.background=''};
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+stick.onpointerdown=e=>{stickTouch=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};
+stick.onpointermove=e=>{if(e.pointerId===stickTouch)moveStick(e)};
+function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),k=Math.min(1,46/(len||1));moveX=dx/46*k;moveY=dy/46*k;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+function resetStick(){stickTouch=null;moveX=moveY=0;nub.style.transform=''}
+stick.onpointerup=resetStick;stick.onpointercancel=resetStick;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38&&e.clientY>innerHeight*.55)return;lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!lookTouch||lookTouch.id!==e.pointerId)return;const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;yaw-=dx*.004;pitchCam=Math.max(-.8,Math.min(.45,pitchCam+dy*.003));lookTouch.x=e.clientX;lookTouch.y=e.clientY});
+renderer.domElement.addEventListener('pointerup',e=>{if(lookTouch?.id===e.pointerId)lookTouch=null});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&onGround){jumpV=7.2;onGround=false}if(e.key.toLowerCase()==='shift')running=true});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
+const clock=new THREE.Clock();let walkT=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const fwd=(moveY||keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=(moveX||keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
+const speed=running?8.2:4.5;const dx=(Math.sin(yaw)*my+Math.cos(yaw)*mx)*speed*dt,dz=(-Math.cos(yaw)*my+Math.sin(yaw)*mx)*speed*dt;
+player.position.x+=dx;player.position.z+=dz;player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
+if(mag>.08){player.rotation.y=Math.atan2(dx,dz);walkT+=dt*(running?13:8);legL.rotation.x=Math.sin(walkT)*.55;legR.rotation.x=-Math.sin(walkT)*.55;armL.rotation.x=-Math.sin(walkT)*.35;armR.rotation.x=Math.sin(walkT)*.35}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
+jumpV-=18*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
+if(first){camera.position.set(player.position.x,player.position.y+2.32,player.position.z);camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.65,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*7,3.1+pitchCam*3,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target)}
+renderer.render(scene,camera);bar.style.width='100%'}
+setCamera();animate();setTimeout(()=>{loading.style.opacity=0;setTimeout(()=>loading.remove(),500);toast('Use o joystick para começar a explorar!')},700);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
