@@ -169,7 +169,7 @@ function drawHero(){
   ctx.translate(x+21,y+55);ctx.rotate(hero.ground?Math.sin(tick*.08)*Math.min(.035,Math.abs(hero.vx)*.006):Math.max(-.12,Math.min(.12,hero.vy*.012)));ctx.scale(1,stretch);ctx.translate(-(x+21),-(y+55));
   ctx.drawImage(heroArt,frame*128,row*160,128,160,x-13,y-25,70,110);
   // Acabamento do protagonista: costuras, emblema e brilho dos tênis.
-  ctx.save();ctx.translate(x-13,y-25);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.translate(x-13,y-25);ctx.lineCap='round';ctx.lineJoin='round';
   ctx.strokeStyle='#211c24';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(17,49);ctx.quadraticCurveTo(3,65,8,91);ctx.stroke();
   ctx.strokeStyle='#f3a16f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(12,58);ctx.quadraticCurveTo(4,76,13,91);ctx.stroke();
   ctx.strokeStyle='#6e6260';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(29,67);ctx.lineTo(39,72);ctx.moveTo(28,73);ctx.lineTo(37,78);ctx.stroke();
