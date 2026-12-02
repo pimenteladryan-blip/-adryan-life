@@ -155,31 +155,31 @@ function npcLine(n){
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let voiceRecognition=null,voiceActive=false;
 function npcVoiceReply(text,n){
- const raw=text.trim(),q=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const raw=text.trim(),q=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const mem=n.conversation||(n.conversation={lastTopic:'',lastUserText:'',turns:0});mem.turns++;
  const pick=a=>a[(mem.turns+n.personality)%a.length];
- const topicMatch=q.match(/(?:sobre|de|do|da|com|jogar|gosto de|curto|prefiro|quero|sou|estou|tenho)\\s+([a-z0-9 ]{2,35})/i);
- const topic=topicMatch?topicMatch[1].trim().split(/\\s+/).slice(0,4).join(' '):'';
+ const topicMatch=q.match(/(?:sobre|de|do|da|com|jogar|gosto de|curto|prefiro|quero|sou|estou|tenho)\s+([a-z0-9 ]{2,35})/i);
+ const topic=topicMatch?topicMatch[1].trim().split(/\s+/).slice(0,4).join(' '):'';
  let answer='';
- if(/\\b(tchau|falou|ate mais|vou nessa|preciso ir)\\b/.test(q)) answer=pick(["Fechou! Gostei de conversar com você. Até a próxima!","Vai lá! Depois a gente continua esse papo.","Falou! Boa caminhada e aparece mais vezes."]);
- else if(/\\b(oi|ola|e ai|salve|bom dia|boa tarde|boa noite)\\b/.test(q)) answer=pick(["E aí! Bom te ver por aqui. Como tá seu dia?","Salve! Tava aqui aproveitando o fim de tarde. E você?","Opa! Tudo tranquilo? O que você anda fazendo?"]);
- else if(/\\b(quem e voce|qual seu nome|seu nome)\\b/.test(q)) answer=pick(["Pode me chamar de Rafa. Sou daqui da cidade. E você, como se chama?","Sou um morador daqui! Ainda não escolhi um apelido oficial. Como você se chama?","Eu sou daqui mesmo, gosto de caminhar e trocar ideia com o pessoal."]);
- else if(/\\b(meu nome e|me chamo|pode me chamar de)\\b/.test(q)){const name=raw.match(/(?:meu nome é|me chamo|pode me chamar de)\\s+([\\p{L}]+)/iu)?.[1];answer=name?("Prazer, "+name+"! Vou tentar lembrar de você."): "Prazer em conhecer você!";}
- else if(/\\b(quantos anos|sua idade|idade)\\b/.test(q)) answer="Não tenho uma idade de verdade, sou um personagem dessa cidade. Mas posso trocar ideia sobre qualquer assunto por aqui.";
- else if(/\\b(futebol|bola|jogar|campo|treino|time|gol|goleiro|zagueiro)\\b/.test(q)){
-   mem.lastTopic='futebol';answer=/\\b(qual|voce joga|você joga|gosta)\\b/.test(q)?pick(["Curto futebol sim! E você, joga em qual posição?","Gosto de acompanhar uma partida. Qual time você acompanha?","Futebol sempre rende assunto. Você prefere jogar ou assistir?"]):pick(["Você falou de "+(topic||"futebol")+". Qual é a parte que mais curte?","Boa! E como começou seu interesse por futebol?","Sério? Conta mais, quero entender seu ponto de vista."]);
+ if(/\b(tchau|falou|ate mais|vou nessa|preciso ir)\b/.test(q)) answer=pick(["Fechou! Gostei de conversar com você. Até a próxima!","Vai lá! Depois a gente continua esse papo.","Falou! Boa caminhada e aparece mais vezes."]);
+ else if(/\b(oi|ola|e ai|salve|bom dia|boa tarde|boa noite)\b/.test(q)) answer=pick(["E aí! Bom te ver por aqui. Como tá seu dia?","Salve! Tava aqui aproveitando o fim de tarde. E você?","Opa! Tudo tranquilo? O que você anda fazendo?"]);
+ else if(/\b(quem e voce|qual seu nome|seu nome)\b/.test(q)) answer=pick(["Pode me chamar de Rafa. Sou daqui da cidade. E você, como se chama?","Sou um morador daqui! Ainda não escolhi um apelido oficial. Como você se chama?","Eu sou daqui mesmo, gosto de caminhar e trocar ideia com o pessoal."]);
+ else if(/\b(meu nome e|me chamo|pode me chamar de)\b/.test(q)){const name=raw.match(/(?:meu nome é|me chamo|pode me chamar de)\s+([\p{L}]+)/iu)?.[1];answer=name?("Prazer, "+name+"! Vou tentar lembrar de você."): "Prazer em conhecer você!";}
+ else if(/\b(quantos anos|sua idade|idade)\b/.test(q)) answer="Não tenho uma idade de verdade, sou um personagem dessa cidade. Mas posso trocar ideia sobre qualquer assunto por aqui.";
+ else if(/\b(futebol|bola|jogar|campo|treino|time|gol|goleiro|zagueiro)\b/.test(q)){
+   mem.lastTopic='futebol';answer=/\b(qual|voce joga|você joga|gosta)\b/.test(q)?pick(["Curto futebol sim! E você, joga em qual posição?","Gosto de acompanhar uma partida. Qual time você acompanha?","Futebol sempre rende assunto. Você prefere jogar ou assistir?"]):pick(["Você falou de "+(topic||"futebol")+". Qual é a parte que mais curte?","Boa! E como começou seu interesse por futebol?","Sério? Conta mais, quero entender seu ponto de vista."]);
  }
- else if(/\\b(escola|aula|professor|prova|estudar)\\b/.test(q)){mem.lastTopic='escola';answer=pick(["Como estão as coisas na escola? Tem alguma matéria mais legal?","Rotina de estudo pode ser puxada. Qual assunto vocês estão vendo?","E aí, tá curtindo as aulas ou contando os minutos pro intervalo?"])}
- else if(/\\b(jogo|game|videogame|gta|minecraft)\\b/.test(q)){mem.lastTopic='jogos';answer=pick(["Também acho jogos um assunto bom! Qual você está jogando ultimamente?","Você curte mais mundo aberto ou jogos de futebol?","O que faz um jogo ser realmente bom pra você?"])}
- else if(/\\b(cidade|lugar|onde|rua|escola|mapa)\\b/.test(q)){mem.lastTopic='cidade';answer="Essa cidade ainda tem bastante canto pra explorar. Você já encontrou o campo e a escola no mapa?";}
- else if(/\\b(obrigad|valeu)\\b/.test(q)) answer="Imagina! Tamo junto. Quer continuar falando sobre o quê?";
- else if(/\\b(sim|nao|tambem|também|acho que sim|acho que nao)\\b/.test(q)&&mem.lastTopic) answer=pick(["Entendi! Então me conta um pouco mais sobre "+mem.lastTopic+".","Pode crer. O que você mais gosta nessa parte?","Boa, quero saber sua opinião completa."]);
- else if(/\\b(porque|por que|como assim|o que|qual|quando|onde|quem|voce acha|você acha)\\b/.test(q)) answer=pick(["Boa pergunta. Eu vejo assim: depende da situação. O que você pensa sobre isso?","Não tenho certeza, mas quero entender seu raciocínio. O que te fez perguntar?","Essa é interessante. Você já tem alguma ideia da resposta?"]);
- else if(/\\b(eu gosto|eu curto|eu prefiro|eu sou|eu jogo|eu tenho|eu moro|eu estou|eu to|eu tô|eu quero|eu acho|meu sonho|minha)\\b/.test(q)){
+ else if(/\b(escola|aula|professor|prova|estudar)\b/.test(q)){mem.lastTopic='escola';answer=pick(["Como estão as coisas na escola? Tem alguma matéria mais legal?","Rotina de estudo pode ser puxada. Qual assunto vocês estão vendo?","E aí, tá curtindo as aulas ou contando os minutos pro intervalo?"])}
+ else if(/\b(jogo|game|videogame|gta|minecraft)\b/.test(q)){mem.lastTopic='jogos';answer=pick(["Também acho jogos um assunto bom! Qual você está jogando ultimamente?","Você curte mais mundo aberto ou jogos de futebol?","O que faz um jogo ser realmente bom pra você?"])}
+ else if(/\b(cidade|lugar|onde|rua|escola|mapa)\b/.test(q)){mem.lastTopic='cidade';answer="Essa cidade ainda tem bastante canto pra explorar. Você já encontrou o campo e a escola no mapa?";}
+ else if(/\b(obrigad|valeu)\b/.test(q)) answer="Imagina! Tamo junto. Quer continuar falando sobre o quê?";
+ else if(/\b(sim|nao|tambem|também|acho que sim|acho que nao)\b/.test(q)&&mem.lastTopic) answer=pick(["Entendi! Então me conta um pouco mais sobre "+mem.lastTopic+".","Pode crer. O que você mais gosta nessa parte?","Boa, quero saber sua opinião completa."]);
+ else if(/\b(porque|por que|como assim|o que|qual|quando|onde|quem|voce acha|você acha)\b/.test(q)) answer=pick(["Boa pergunta. Eu vejo assim: depende da situação. O que você pensa sobre isso?","Não tenho certeza, mas quero entender seu raciocínio. O que te fez perguntar?","Essa é interessante. Você já tem alguma ideia da resposta?"]);
+ else if(/\b(eu gosto|eu curto|eu prefiro|eu sou|eu jogo|eu tenho|eu moro|eu estou|eu to|eu tô|eu quero|eu acho|meu sonho|minha)\b/.test(q)){
    mem.lastTopic=topic||mem.lastTopic||'isso';answer=topic?pick(["Então você curte "+topic+"! Como começou?","Legal saber que "+topic+" faz parte do seu dia. Me conta mais.","Entendi: "+topic+". E o que você mais gosta nisso?"]):pick(["Entendi! Por que isso é importante pra você?","Sério? Conta mais um pouco sobre isso.","E como você se sente em relação a isso?"]);
  }
  else if(q.endsWith("?")) answer=pick(["Não sei te responder com certeza, mas posso pensar nisso com você. O que você acha?","Boa pergunta! Você quer saber minha opinião ou quer explorar isso junto?","Interessante. O que te fez pensar nisso?"]);
- else {const words=raw.replace(/[^\\p{L}\\p{N} ]/gu,'').split(/\\s+/).filter(w=>w.length>3&&!['porque','muito','coisa','sobre','entao','tambem','aquela','aquilo'].includes(w.toLowerCase()));const keyword=words.slice(-3).join(' ');answer=keyword?pick(["Você comentou '"+keyword+"'. O que aconteceu exatamente?","Quero entender melhor essa parte de '"+keyword+"'. Me explica?","E qual é sua opinião sobre '"+keyword+"'?"]):"Tô ouvindo. Explica um pouco mais pra eu entender o que você quis dizer.";}
+ else {const words=raw.replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(w=>w.length>3&&!['porque','muito','coisa','sobre','entao','tambem','aquela','aquilo'].includes(w.toLowerCase()));const keyword=words.slice(-3).join(' ');answer=keyword?pick(["Você comentou '"+keyword+"'. O que aconteceu exatamente?","Quero entender melhor essa parte de '"+keyword+"'. Me explica?","E qual é sua opinião sobre '"+keyword+"'?"]):"Tô ouvindo. Explica um pouco mais pra eu entender o que você quis dizer.";}
  mem.lastUserText=raw;
  const panel=document.querySelector("#dialogue");panel.querySelector("b").textContent="VOCÊ: "+raw.slice(0,54);panel.querySelector("span").textContent=answer;panel.classList.add("show");dialogueUntil=clock.elapsedTime+12;
  n.state="chat";n.root.rotation.y=Math.atan2(player.position.x-n.root.position.x,player.position.z-n.root.position.z);
