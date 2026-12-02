@@ -35,7 +35,7 @@
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><div id="mapHead"><span>MAPA DA CIDADE</span><button id="mapClose" aria-label="Fechar mapa">×</button></div><canvas id="miniMap" width="256" height="256"></canvas><div id="mapLegend"><span>🟢 Você</span><span>⚪ Bola</span><span>🔵 NPC</span></div></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump"><span class="actionIcon">↟</span><span class="actionLabel">PULAR</span></button><button class="action" id="talk"><span class="actionIcon">💬</span><span class="actionLabel">FALAR</span></button><button class="action" id="voice" aria-label="Conversar por microfone"><span class="actionIcon">🎙</span><span class="actionLabel">MIC</span></button><button class="action" id="kick"><span class="actionIcon">⚽</span><span class="actionLabel">CHUTAR</span></button><button class="action primary" id="run"><span class="actionIcon">⚡</span><span class="actionLabel">CORRER</span></button></div></div>
- <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div><div id="credits">Protagonista: Adryan · modelo 3D do jogo</div>
+ <div id="toast"></div><div id="bottom">WASD / SETAS NO PC · ARRASTE A TELA PARA OLHAR</div><div id="credits">Protagonista: Adryan · carregando modelo 3D</div>
 </div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -366,9 +366,33 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- // O protagonista agora é o modelo 3D procedural construído no próprio jogo.
- // Não depende de GLB externo nem troca para um boneco genérico.
- assetStatus.character=true;
+ // Carrega o personagem real criado no Blender/Claude. O modelo só substitui
+ // o boneco procedural depois de carregar e validar a malha e as animações.
+ loadGLB('./assets/adryan_personagem.glb?v=adryan1',gltf=>{
+  const model=gltf.scene;
+  normalizeModel(model,1.90);
+  model.rotation.y=Math.PI;
+  player.add(model);
+  externalAvatar=model;
+  fallbackVisual.visible=false;
+  if(gltf.animations&&gltf.animations.length){
+   avatarMixer=new THREE.AnimationMixer(model);
+   avatarActions={};
+   for(const clip of gltf.animations){
+    const key=clip.name.toLowerCase();
+    const action=avatarMixer.clipAction(clip);
+    if(key.includes('idle'))avatarActions.idle=action;
+    else if(key.includes('walk'))avatarActions.walk=action;
+    else if(key.includes('run'))avatarActions.run=action;
+    else if(key.includes('jump'))avatarActions.jump=action;
+   }
+   const firstAction=avatarActions.idle||Object.values(avatarActions)[0];
+   if(firstAction){firstAction.play();activeAvatarAction=firstAction}
+  }
+  assetStatus.character=true;
+  document.querySelector('#credits').textContent='Protagonista: Adryan · GLB original integrado';
+  toast('Seu personagem 3D foi carregado!');
+ },'personagem Adryan');
 }
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
