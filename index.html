@@ -199,7 +199,7 @@ let velocityX=0,velocityZ=0,walkT=0,idleT=0,worldTime=.34,qualityTimer=0,fpsFram
 function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.opacity=0,2100)}
 function setCamera(){document.querySelector('#cam').textContent='CÂMERA: '+(first?'1ª PESSOA':'3ª PESSOA');document.querySelector('#crosshair').style.opacity=first?.8:.15}
 document.querySelector('#cam').onclick=()=>{first=!first;setCamera();toast(first?'Visão em primeira pessoa':'Visão em terceira pessoa')};
-function setZoom(v){cameraDistance=THREE.MathUtils.clamp(v,2.6,12);toast('Zoom '+(cameraDistance<4?'próximo':cameraDistance>9?'distante':'padrão'))}
+function setZoom(v){cameraDistance=THREE.MathUtils.clamp(v,2.6,12)}
 document.querySelector('#zoomIn').onclick=()=>setZoom(cameraDistance-.8);
 document.querySelector('#zoomOut').onclick=()=>setZoom(cameraDistance+.8);
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();setZoom(cameraDistance+Math.sign(e.deltaY)*.65)},{passive:false});
