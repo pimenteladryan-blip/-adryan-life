@@ -102,13 +102,13 @@ if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
 player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
-if(moving){player.rotation.y+=(Math.atan2(-velocityX,-velocityZ)-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
+if(moving){const facing=Math.atan2(-velocityX,-velocityZ);const angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-14*dt));walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
 const stride=moving?Math.sin(walkT):0,fade=1-Math.exp(-10*dt);
 const legSwing=moving?stride*(running?.78:.53):0;
 legL.rotation.x+=(legSwing-legL.rotation.x)*fade;legR.rotation.x+=(-legSwing-legR.rotation.x)*fade;
 armL.rotation.x+=(-legSwing*.62-armL.rotation.x)*fade;armR.rotation.x+=(legSwing*.62-armR.rotation.x)*fade;
 const bob=moving?Math.abs(Math.sin(walkT*2))*(running?.075:.045):0;
-torso.position.y+=(1.58+bob-torso.position.y)*fade;headGroup.rotation.z+=(moving?Math.sin(walkT)*.025:0-headGroup.rotation.z)*fade;
+torso.position.y+=(1.58+bob-torso.position.y)*fade;headGroup.rotation.z+=((moving?Math.sin(walkT)*.025:0)-headGroup.rotation.z)*fade;
 jumpV-=19*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
 if(first){const desired=new THREE.Vector3(player.position.x,player.position.y+2.32,player.position.z);camera.position.lerp(desired,1-Math.exp(-18*dt));camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*6.2,2.65+pitchCam*2.2,Math.cos(yaw)*6.2);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.exp(-7.5*dt));camera.lookAt(target)}
 renderer.render(scene,camera);bar.style.width='100%'}
