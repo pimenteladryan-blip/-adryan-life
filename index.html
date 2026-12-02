@@ -109,7 +109,7 @@ function drawHero(){
  if(heroArt.complete&&heroArt.naturalWidth){
   ctx.save();
   if(hero.face<0){ctx.translate(x+21,0);ctx.scale(-1,1);ctx.translate(-(x+21),0);}
-  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-22,y-18,86,100);
+  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-29,y-25,100,124);
   ctx.restore();
  }else{
   ctx.fillStyle='#26364b55';ctx.beginPath();ctx.ellipse(x+22,ground+7,24,6,0,0,7);ctx.fill();
