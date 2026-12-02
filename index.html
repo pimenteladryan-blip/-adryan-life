@@ -79,7 +79,7 @@ function makeArm(x,sign){const pivot=new THREE.Group();pivot.position.set(x,1.98
 const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
 // Modelo 3D externo, animado e leve (Kenney CC0), com fallback caso a rede falhe.
 function loadCharacter(){
- assetLoader.load('https://cdn.vibegamer.io/assets/mini-characters-male-c-kenney/0af0a94322/mini-characters-male-c-kenney.glb',gltf=>{
+ assetLoader.load('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',gltf=>{
   const model=gltf.scene;model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
   const scale=2.75/Math.max(size.y,.001);model.scale.setScalar(scale);
@@ -89,8 +89,8 @@ function loadCharacter(){
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.55,o.material.roughness??.8)}}});
   player.add(model);fallbackVisual.visible=false;playerAssetReady=true;assetStatus.character=true;
   if(gltf.animations?.length){playerMixer=new THREE.AnimationMixer(model);
-   for(const clip of gltf.animations){const key=clip.name.toLowerCase();if(/idle|walk|sprint|run|jump/.test(key))playerActions[key]=playerMixer.clipAction(clip)}
-   const idle=Object.keys(playerActions).find(k=>k.includes('idle'))||Object.keys(playerActions)[0];
+   for(const clip of gltf.animations){const key=clip.name.toLowerCase();playerActions[key]=playerMixer.clipAction(clip)}
+   const idle=Object.keys(playerActions).find(k=>/idle|stand/.test(k));
    if(idle){activePlayerAction=playerActions[idle];activePlayerAction.play()}
   }
   toast('Personagem 3D carregado!');
@@ -101,19 +101,11 @@ function addTreeCopies(source,positions,targetHeight){
  for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
 }
 function loadEnvironmentAssets(){
- const oakPositions=treePositions.filter((p,i)=>i%2===0);
- const pinePositions=treePositions.filter((p,i)=>i%2===1);
- assetLoader.load('https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb',gltf=>{
-  addTreeCopies(gltf.scene,oakPositions,4.1);assetStatus.trees=true;
- },undefined,()=>console.warn('Modelo de carvalho indisponível.'));
- assetLoader.load('https://cdn.vibegamer.io/assets/tree-pine-tall-a-detailed-kenney/a34bda36ad/tree-pine-tall-a-detailed-kenney.glb',gltf=>{
-  addTreeCopies(gltf.scene,pinePositions,5.4);
- },undefined,()=>console.warn('Modelo de pinheiro indisponível.'));
- assetLoader.load('https://cdn.vibegamer.io/assets/van-kenney/9501720c90/van-kenney.glb',gltf=>{
-  const van=gltf.scene;van.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(van),size=bounds.getSize(new THREE.Vector3());
-  van.scale.setScalar(4.4/Math.max(size.x,size.z));van.position.set(15,0,-12);van.rotation.y=-Math.PI/2;
-  van.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(van);assetStatus.vehicle=true;
- },undefined,()=>console.warn('Van externa indisponível.'));
+ assetLoader.load('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb',gltf=>{
+  const truck=gltf.scene;truck.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(truck),size=bounds.getSize(new THREE.Vector3());
+  truck.scale.setScalar(5.2/Math.max(size.x,size.z));truck.position.set(15,0,-12);truck.rotation.y=-Math.PI/2;
+  truck.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(truck);assetStatus.vehicle=true;
+ },undefined,()=>console.warn('Caminhão 3D externo indisponível.'));
 }
 loadCharacter();loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
@@ -147,8 +139,9 @@ if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
 player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
-if(playerMixer){playerMixer.update(dt);const desiredKey=moving?(running?'sprint':'walk'):'idle';const clipKey=Object.keys(playerActions).find(k=>k.includes(desiredKey))||Object.keys(playerActions).find(k=>running?/run|sprint/.test(k):moving?/walk/.test(k):/idle/.test(k));
- if(clipKey&&playerActions[clipKey]!==activePlayerAction){const next=playerActions[clipKey];next.reset().fadeIn(.18).play();activePlayerAction?.fadeOut(.18);activePlayerAction=next;}
+if(playerMixer){const names=Object.keys(playerActions);const clipKey=names.find(k=>running?/run|sprint/.test(k):moving?/walk/.test(k):/idle|stand/.test(k))||names[0];
+ if(clipKey){const next=playerActions[clipKey];if(moving){if(activePlayerAction!==next){next.reset().fadeIn(.2).play();activePlayerAction?.fadeOut(.2);activePlayerAction=next}else if(!next.isRunning())next.reset().play()}else if(next.isRunning())next.fadeOut(.2); }
+ playerMixer.update(dt);
 }
 if(moving){const facing=Math.atan2(-velocityX,-velocityZ);const angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-14*dt));walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
 const stride=moving?Math.sin(walkT):0,fade=1-Math.exp(-10*dt);
