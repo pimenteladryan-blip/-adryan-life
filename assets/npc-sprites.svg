@@ -48,7 +48,7 @@
 
 <!-- Willian: caricatura original em cartoon 2D, com cabelo na altura dos ombros,
      nariz marcante e sorriso desalinhado. -->
-<g transform="translate(448 145) scale(.78)">
+<g transform="translate(448 112) scale(.68)">
  <ellipse cy="0" rx="28" ry="5" fill="#101c2d" opacity=".22"/>
  <!-- pernas e sapatos -->
  <path d="M-10 8Q-13 29-12 52M10 8Q13 29 12 52" fill="none" stroke="#39445a" stroke-width="15" stroke-linecap="round"/>
