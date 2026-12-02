@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.11 · ADRYAN GLB</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.12 · ADRYAN GLB</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.11 · ADRYAN GLB</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.12 · ADRYAN GLB</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><div id="mapHead"><span>MAPA DA CIDADE</span><button id="mapClose" aria-label="Fechar mapa">×</button></div><canvas id="miniMap" width="256" height="256"></canvas><div id="mapLegend"><span>🟢 Você</span><span>⚪ Bola</span><span>🔵 NPC</span></div></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump"><span class="actionIcon">↟</span><span class="actionLabel">PULAR</span></button><button class="action" id="talk"><span class="actionIcon">💬</span><span class="actionLabel">FALAR</span></button><button class="action" id="voice" aria-label="Conversar por microfone"><span class="actionIcon">🎙</span><span class="actionLabel">MIC</span></button><button class="action" id="kick"><span class="actionIcon">⚽</span><span class="actionLabel">CHUTAR</span></button><button class="action primary" id="run"><span class="actionIcon">⚡</span><span class="actionLabel">CORRER</span></button></div></div>
@@ -338,8 +338,9 @@ for(const sideSign of [-1,1]){
  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.043,10,8),skin);cheek.scale.set(1,.55,.42);cheek.position.set(sideSign*.105,-.045,-.145);headGroup.add(cheek);
 }
 const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.012),lipMat);mouth.position.set(0,-.105,-.185);headGroup.add(mouth);
-const hairFringe=new THREE.Mesh(new THREE.SphereGeometry(.205,20,12,0,Math.PI*2,.15,.34),hair);hairFringe.scale.set(1.03,.58,1);hairFringe.position.set(0,.105,-.025);headGroup.add(hairFringe);
-for(let i=0;i<5;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),hair);curl.scale.set(1,.55,.75);curl.position.set(-.14+i*.07,.19+Math.sin(i*1.7)*.018,-.015);headGroup.add(curl)}
+const hairFringe=new THREE.Mesh(new THREE.SphereGeometry(.205,24,14,0,Math.PI*2,.10,.28),hair);hairFringe.scale.set(1.02,.48,1);hairFringe.position.set(0,.105,-.025);headGroup.add(hairFringe);
+// Franja curta e ondulada, sem cachos grandes: silhueta mais próxima das fotos.
+for(let i=0;i<7;i++){const wave=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),hair);wave.scale.set(1.35,.42,.72);wave.position.set(-.135+i*.045,.175+Math.sin(i*1.15)*.009,-.055);headGroup.add(wave)}
 // Camiseta com mangas, punhos, costuras e escudo discreto.
 for(const sideSign of [-1,1]){
  const sleeveBand=new THREE.Mesh(new THREE.CylinderGeometry(.126,.126,.045,12),jerseyTrim);sleeveBand.rotation.z=sideSign*-.18;sleeveBand.position.set(sideSign*.49,1.62,0);upperBody.add(sleeveBand);
@@ -366,34 +367,14 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url,onReady,label){assetLoader.load(url,g=>{try{onReady(g)}catch(e){console.warn('Falha ao montar '+label,e)}},undefined,e=>console.warn('Modelo '+label+' indisponível.',e))}
 function normalizeModel(root,targetHeight){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());root.scale.setScalar(targetHeight/Math.max(s.y,.001));root.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function loadEnvironmentAssets(){
- // Carrega o personagem real criado no Blender/Claude. O modelo só substitui
- // o boneco procedural depois de carregar e validar a malha e as animações.
- loadGLB('./assets/adryan_personagem.glb?v=adryan1',gltf=>{
-  const model=gltf.scene;
-  normalizeModel(model,1.90);
-  model.rotation.y=Math.PI;
-  player.add(model);
-  externalAvatar=model;
-  fallbackVisual.visible=false;
-  if(gltf.animations&&gltf.animations.length){
-   avatarMixer=new THREE.AnimationMixer(model);
-   avatarActions={};
-   for(const clip of gltf.animations){
-    const key=clip.name.toLowerCase();
-    const action=avatarMixer.clipAction(clip);
-    if(key.includes('idle'))avatarActions.idle=action;
-    else if(key.includes('walk'))avatarActions.walk=action;
-    else if(key.includes('run'))avatarActions.run=action;
-    else if(key.includes('jump'))avatarActions.jump=action;
-   }
-   const firstAction=avatarActions.idle||Object.values(avatarActions)[0];
-   if(firstAction){firstAction.play();activeAvatarAction=firstAction}
-  }
-  assetStatus.character=true;
-  document.querySelector('#credits').textContent='Protagonista: Adryan · GLB original integrado';
-  toast('Seu personagem 3D foi carregado!');
- },'personagem Adryan');
+ // Build 3.12 usa o personagem procedural customizado como avatar ativo.
+ // O GLB antigo era um placeholder simples e não deve ocultar este modelo.
+ fallbackVisual.visible=true;
+ externalAvatar=null;
+ assetStatus.character=true;
+ document.querySelector('#credits').textContent='Protagonista: Adryan · modelo personalizado em evolução';
 }
+
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
 player.position.set(0,0,5);
