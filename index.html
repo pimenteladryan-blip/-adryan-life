@@ -19,8 +19,11 @@
 </div></div>
 <script>
 (()=>{
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),W=960,H=540;
-const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=oldmoney-v12';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg?v=willian-cartoon-v1';
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),W=960,H=540;const paperTile=document.createElement('canvas');paperTile.width=96;paperTile.height=96;
+const paperCtx=paperTile.getContext('2d'),paperPixels=paperCtx.createImageData(96,96);
+for(let i=0;i<paperPixels.data.length;i+=4){const n=((i*17+Math.floor(i/4)*13)%37);paperPixels.data[i]=118;paperPixels.data[i+1]=91;paperPixels.data[i+2]=65;paperPixels.data[i+3]=n;}
+paperCtx.putImageData(paperPixels,0,0);const paperPattern=ctx.createPattern(paperTile,'repeat');
+const keys={left:false,right:false,jump:false,attack:false};let running=false,cam=0,score=0,energy=100,tick=0;const heroArt=new Image();heroArt.src='assets/hero-sprites.svg?v=rubberhose-v1';const mapArt=new Image();mapArt.src='assets/mapa-bairro-do-sol.svg';const npcArt=new Image();npcArt.src='assets/npc-sprites.svg?v=willian-cartoon-v1';
 const world=5000,ground=438;
 const hero={x:100,y:ground-82,w:42,h:82,vx:0,vy:0,ground:true,face:1,attack:0,power:0};
 const platforms=[{x:470,y:360,w:170,h:18},{x:820,y:315,w:155,h:18},{x:1190,y:365,w:180,h:18},{x:1590,y:330,w:190,h:18},{x:2060,y:365,w:170,h:18},{x:2540,y:315,w:190,h:18},{x:3090,y:355,w:180,h:18},{x:3650,y:315,w:190,h:18},{x:4230,y:360,w:200,h:18}];
@@ -103,6 +106,9 @@ function drawCity(){
   rr(busX+28,ground-42,55,5,2,'#b17b54');
  }
  const crossX=4050-cam;if(crossX>-160&&crossX<W+160){for(let j=0;j<7;j++)rr(crossX+j*19,ground+34,12,38,2,'#f4e8c9');}
+ // textura discreta de papel e pigmento para aproximar o cenário de uma pintura em cel.
+ ctx.save();ctx.globalAlpha=.10;ctx.fillStyle=paperPattern;ctx.fillRect(0,0,W,H);ctx.restore();
+ ctx.save();ctx.globalAlpha=.045;for(let i=0;i<26;i++){const px=(i*137+31)%W,py=(i*83+17)%H;ctx.strokeStyle=i%2?'#fff0ce':'#765c55';ctx.lineWidth=i%3===0?1.2:.6;ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+3,py+5,px+1,py+11);ctx.stroke();}ctx.restore();
  // foreground vignette adds a soft cinematic frame
  const vg=ctx.createRadialGradient(W/2,H/2,180,W/2,H/2,620);vg.addColorStop(0,'#14243a00');vg.addColorStop(1,'#14243a32');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 }
@@ -111,13 +117,13 @@ function drawHero(){
  const moving=Math.abs(hero.vx)>.35;
  let row=0,frame=0;
  if(hero.attack>0){row=3;frame=Math.min(5,Math.floor((18-hero.attack)/3));}
- else if(!hero.ground){row=2;frame=Math.min(5,Math.floor(tick/7)%6);}
- else if(moving){row=1;frame=Math.floor(tick/5)%6;}
+ else if(!hero.ground){row=2;frame=Math.min(5,Math.floor(tick/3)%6);}
+ else if(moving){row=1;frame=Math.floor(tick/3)%6;}
  else{row=0;frame=Math.floor(tick/16)%6;}
  if(heroArt.complete&&heroArt.naturalWidth){
   ctx.save();
   if(hero.face<0){ctx.translate(x+21,0);ctx.scale(-1,1);ctx.translate(-(x+21),0);}
-  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-29,y-25,100,124);
+  ctx.drawImage(heroArt,frame*128,row*160,128,160,x-22,y-25,88,110);
   ctx.restore();
  }else{
   ctx.fillStyle='#26364b55';ctx.beginPath();ctx.ellipse(x+22,ground+7,24,6,0,0,7);ctx.fill();
