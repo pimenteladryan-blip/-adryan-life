@@ -32,6 +32,7 @@
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const loading=document.querySelector('#loading'),bar=document.querySelector('#bar i'),toastEl=document.querySelector('#toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,65,190);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
@@ -51,8 +52,8 @@ for(let i=-105;i<=105;i+=10){box(.16,.025,1.2,mat(0xe5d9a5),0,.01,i,false);box(1
 function building(x,z,w,d,h,color,label){const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
 building(-25,-23,17,16,13,0xd9d3c3,'');building(25,-25,20,15,17,0xe3d9c9,'');building(-29,25,17,18,11,0xd2dfd9,'');building(30,28,19,16,15,0xd5cbb9,'');building(-57,-8,15,20,20,0xabbec5,'');building(58,7,17,20,18,0xd5d2c8,'');
 building(-48,52,22,18,9,0xe2d8c7,'');building(48,-55,22,17,12,0xc8d6d1,'');
-function tree(x,z,s=1){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.32*s,2.3*s,7),mat(0x76533b));trunk.position.set(x,1.15*s,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45*s,1),mat(0x397b50));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.95*s,1),mat(0x4f925d));crown2.position.set(x+.55*s,3.45*s,z-.2*s);scene.add(crown2)}
-for(let i=0;i<24;i++){const a=i*2.399,r=34+(i%4)*7;tree(Math.cos(a)*r,Math.sin(a)*r,.8+(i%3)*.15)}
+const treePositions=[];
+for(let i=0;i<34;i++){const a=i*2.399,r=31+(i%5)*7;treePositions.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:.9+(i%4)*.22})}
 // Football ground and school
 const pitch=ground(48,30,mat(0x397c4e),-61,43,-.045);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
 line(-61,28,48,.12);line(-61,58,48,.12);line(-85,43,.12,30);line(-37,43,.12,30);line(-61,43,.12,30);const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.95,48),lineMat);circle.rotation.x=-Math.PI/2;circle.position.set(-61,.04,43);scene.add(circle);
@@ -62,16 +63,52 @@ function car(x,z,color){const c=box(3.8,1.1,1.9,mat(color,.5,.15),x,.85,z);box(2
 car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
 // Player model
 const player=new THREE.Group();scene.add(player);
+const fallbackVisual=new THREE.Group();player.add(fallbackVisual);
+const assetLoader=new GLTFLoader();
+let playerMixer=null,playerActions={},activePlayerAction=null,playerAssetReady=false;
+const assetStatus={character:false,trees:false,vehicle:false};
 const skin=mat(0x9b684d),shirt=mat(0x2677a8),shorts=mat(0x202c3a),shoe=mat(0xe9e9e2),hair=mat(0x202020);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.82,6,10),shirt);torso.position.y=1.58;torso.castShadow=true;player.add(torso);
-const headGroup=new THREE.Group();headGroup.position.y=2.48;player.add(headGroup);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.82,6,10),shirt);torso.position.y=1.58;torso.castShadow=true;fallbackVisual.add(torso);
+const headGroup=new THREE.Group();headGroup.position.y=2.48;fallbackVisual.add(headGroup);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),skin);head.castShadow=true;headGroup.add(head);
 const haircap=new THREE.Mesh(new THREE.SphereGeometry(.35,20,12,0,Math.PI*2,0,Math.PI*.55),hair);haircap.position.y=.055;headGroup.add(haircap);
 // Cada membro gira no próprio encaixe, evitando órbitas e saltos visuais.
-function makeLeg(x){const pivot=new THREE.Group();pivot.position.set(x,1.02,0);player.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.62,5,8),shorts);limb.position.y=-.39;limb.castShadow=true;pivot.add(limb);const foot=new THREE.Mesh(new THREE.BoxGeometry(.29,.17,.5),shoe);foot.position.set(0,-.78,-.13);foot.castShadow=true;pivot.add(foot);return pivot}
+function makeLeg(x){const pivot=new THREE.Group();pivot.position.set(x,1.02,0);fallbackVisual.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.62,5,8),shorts);limb.position.y=-.39;limb.castShadow=true;pivot.add(limb);const foot=new THREE.Mesh(new THREE.BoxGeometry(.29,.17,.5),shoe);foot.position.set(0,-.78,-.13);foot.castShadow=true;pivot.add(foot);return pivot}
 const legL=makeLeg(-.22),legR=makeLeg(.22);
-function makeArm(x,sign){const pivot=new THREE.Group();pivot.position.set(x,1.98,0);pivot.rotation.z=sign*.12;player.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.57,5,8),shirt);limb.position.y=-.34;limb.castShadow=true;pivot.add(limb);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),skin);hand.position.y=-.72;pivot.add(hand);return pivot}
+function makeArm(x,sign){const pivot=new THREE.Group();pivot.position.set(x,1.98,0);pivot.rotation.z=sign*.12;fallbackVisual.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.57,5,8),shirt);limb.position.y=-.34;limb.castShadow=true;pivot.add(limb);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),skin);hand.position.y=-.72;pivot.add(hand);return pivot}
 const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
+// Modelo 3D externo, animado e leve (Kenney CC0), com fallback caso a rede falhe.
+function loadCharacter(){
+ assetLoader.load('https://cdn.vibegamer.io/assets/mini-characters-male-c-kenney/0af0a94322/mini-characters-male-c-kenney.glb',gltf=>{
+  const model=gltf.scene;model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  const scale=2.75/Math.max(size.y,.001);model.scale.setScalar(scale);
+  model.updateMatrixWorld(true);const scaledBounds=new THREE.Box3().setFromObject(model);
+  model.position.y-=scaledBounds.min.y;
+  model.rotation.y=Math.PI;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.55,o.material.roughness??.8)}}});
+  player.add(model);fallbackVisual.visible=false;playerAssetReady=true;assetStatus.character=true;
+  if(gltf.animations?.length){playerMixer=new THREE.AnimationMixer(model);
+   for(const clip of gltf.animations){const key=clip.name.toLowerCase();if(/idle|walk|sprint|run|jump/.test(key))playerActions[key]=playerMixer.clipAction(clip)}
+   const idle=Object.keys(playerActions).find(k=>k.includes('idle'))||Object.keys(playerActions)[0];
+   if(idle){activePlayerAction=playerActions[idle];activePlayerAction.play()}
+  }
+  toast('Personagem 3D carregado!');
+ },undefined,()=>{console.warn('Personagem 3D indisponível; usando modelo reserva.')});
+}
+function loadEnvironmentAssets(){
+ const oakUrl='https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb';
+ const pineUrl='https://cdn.vibegamer.io/assets/pine-tree-kenney/'; // substituído pelo modelo Pine Tree abaixo
+ assetLoader.load(oakUrl,gltf=>{
+  const source=gltf.scene;source.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(source),h=b.getSize(new THREE.Vector3()).y;
+  for(const p of treePositions){const t=source.clone(true);t.scale.setScalar((p.s*4.2)/Math.max(h,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
+  assetStatus.trees=true;
+ },undefined,()=>console.warn('Árvores externas indisponíveis.'));
+ assetLoader.load('https://cdn.vibegamer.io/assets/van-kenney/9501720c90/van-kenney.glb',gltf=>{
+  const van=gltf.scene;van.scale.setScalar(1.9);van.position.set(15,0,-12);van.rotation.y=-Math.PI/2;van.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(van);assetStatus.vehicle=true;
+ },undefined,()=>console.warn('Van externa indisponível.'));
+}
+loadCharacter();loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
 player.position.set(0,0,5);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),mat(0xf4f1e8));ball.position.set(-55,.33,40);scene.add(ball);for(let i=0;i<5;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.12,6),dark);patch.position.set(-55+Math.cos(i*1.25)*.31,.35,40+Math.sin(i*1.25)*.31);scene.add(patch)}
@@ -103,6 +140,9 @@ if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
 const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
 player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
+if(playerMixer){playerMixer.update(dt);const desiredKey=moving?(running?'sprint':'walk'):'idle';const clipKey=Object.keys(playerActions).find(k=>k.includes(desiredKey))||Object.keys(playerActions).find(k=>running?/run|sprint/.test(k):moving?/walk/.test(k):/idle/.test(k));
+ if(clipKey&&playerActions[clipKey]!==activePlayerAction){const next=playerActions[clipKey];next.reset().fadeIn(.18).play();activePlayerAction?.fadeOut(.18);activePlayerAction=next;}
+}
 if(moving){const facing=Math.atan2(-velocityX,-velocityZ);const angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-14*dt));walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
 const stride=moving?Math.sin(walkT):0,fade=1-Math.exp(-10*dt);
 const legSwing=moving?stride*(running?.78:.53):0;
