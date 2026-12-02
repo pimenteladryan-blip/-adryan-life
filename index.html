@@ -88,15 +88,15 @@ function drawCity(){
   ctx.restore();
  }
  // Ônibus escolar CEPK com janelas, rodas e faixa verde
- const busX=865-cam;
- if(busX>-230&&busX<W+230){
-  ctx.save();ctx.fillStyle='#302b36';ctx.beginPath();ctx.ellipse(busX+98,ground+3,106,8,0,0,7);ctx.fill();
-  ctx.fillStyle='#302b36';ctx.beginPath();ctx.moveTo(busX+4,ground-103);ctx.quadraticCurveTo(busX+7,ground-127,busX+29,ground-129);ctx.lineTo(busX+172,ground-129);ctx.quadraticCurveTo(busX+194,ground-126,busX+198,ground-103);ctx.lineTo(busX+198,ground-14);ctx.quadraticCurveTo(busX+194,ground-4,busX+180,ground-4);ctx.lineTo(busX+20,ground-4);ctx.quadraticCurveTo(busX+4,ground-4,busX+4,ground-20);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e9d5a7';ctx.beginPath();ctx.moveTo(busX+9,ground-103);ctx.quadraticCurveTo(busX+12,ground-120,busX+31,ground-123);ctx.lineTo(busX+171,ground-123);ctx.quadraticCurveTo(busX+188,ground-120,busX+192,ground-102);ctx.lineTo(busX+192,ground-15);ctx.lineTo(busX+10,ground-15);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#4c8b72';ctx.fillRect(busX+9,ground-48,183,27);
-  for(let j=0;j<5;j++){const wx=busX+17+j*32;rr(wx,ground-113,27,39,3,'#302b36');rr(wx+3,ground-110,21,32,2,'#9bc4bd');ctx.fillStyle='#fff0cf55';ctx.fillRect(wx+5,ground-106,4,23);}
-  rr(busX+147,ground-82,36,34,3,'#302b36');rr(busX+151,ground-78,28,26,2,'#9bc4bd');ctx.fillStyle='#fff0cf';ctx.font='900 14px Georgia';ctx.textAlign='center';ctx.fillText('CEPK',busX+99,ground-29);ctx.font='900 8px Georgia';ctx.fillText('TRANSPORTE ESCOLAR',busX+99,ground-20);
-  ctx.fillStyle='#302b36';ctx.beginPath();ctx.arc(busX+48,ground-9,17,0,7);ctx.arc(busX+157,ground-9,17,0,7);ctx.fill();ctx.fillStyle='#d7c5a6';ctx.beginPath();ctx.arc(busX+48,ground-9,8,0,7);ctx.arc(busX+157,ground-9,8,0,7);ctx.fill();ctx.fillStyle='#f1c66f';ctx.fillRect(busX+2,ground-37,7,10);ctx.fillRect(busX+193,ground-37,6,10);ctx.restore();
+ const schoolBusX=865-cam;
+ if(schoolBusX>-230&&schoolBusX<W+230){
+  ctx.save();ctx.fillStyle='#302b36';ctx.beginPath();ctx.ellipse(schoolBusX+98,ground+3,106,8,0,0,7);ctx.fill();
+  ctx.fillStyle='#302b36';ctx.beginPath();ctx.moveTo(schoolBusX+4,ground-103);ctx.quadraticCurveTo(schoolBusX+7,ground-127,schoolBusX+29,ground-129);ctx.lineTo(schoolBusX+172,ground-129);ctx.quadraticCurveTo(schoolBusX+194,ground-126,schoolBusX+198,ground-103);ctx.lineTo(schoolBusX+198,ground-14);ctx.quadraticCurveTo(schoolBusX+194,ground-4,schoolBusX+180,ground-4);ctx.lineTo(schoolBusX+20,ground-4);ctx.quadraticCurveTo(schoolBusX+4,ground-4,schoolBusX+4,ground-20);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e9d5a7';ctx.beginPath();ctx.moveTo(schoolBusX+9,ground-103);ctx.quadraticCurveTo(schoolBusX+12,ground-120,schoolBusX+31,ground-123);ctx.lineTo(schoolBusX+171,ground-123);ctx.quadraticCurveTo(schoolBusX+188,ground-120,schoolBusX+192,ground-102);ctx.lineTo(schoolBusX+192,ground-15);ctx.lineTo(schoolBusX+10,ground-15);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#4c8b72';ctx.fillRect(schoolBusX+9,ground-48,183,27);
+  for(let j=0;j<5;j++){const wx=schoolBusX+17+j*32;rr(wx,ground-113,27,39,3,'#302b36');rr(wx+3,ground-110,21,32,2,'#9bc4bd');ctx.fillStyle='#fff0cf55';ctx.fillRect(wx+5,ground-106,4,23);}
+  rr(schoolBusX+147,ground-82,36,34,3,'#302b36');rr(schoolBusX+151,ground-78,28,26,2,'#9bc4bd');ctx.fillStyle='#fff0cf';ctx.font='900 14px Georgia';ctx.textAlign='center';ctx.fillText('CEPK',schoolBusX+99,ground-29);ctx.font='900 8px Georgia';ctx.fillText('TRANSPORTE ESCOLAR',schoolBusX+99,ground-20);
+  ctx.fillStyle='#302b36';ctx.beginPath();ctx.arc(schoolBusX+48,ground-9,17,0,7);ctx.arc(schoolBusX+157,ground-9,17,0,7);ctx.fill();ctx.fillStyle='#d7c5a6';ctx.beginPath();ctx.arc(schoolBusX+48,ground-9,8,0,7);ctx.arc(schoolBusX+157,ground-9,8,0,7);ctx.fill();ctx.fillStyle='#f1c66f';ctx.fillRect(schoolBusX+2,ground-37,7,10);ctx.fillRect(schoolBusX+193,ground-37,6,10);ctx.restore();
  }
  // Caixa d'água elevada identificada com CEPK
  const towerX=1510-cam;
