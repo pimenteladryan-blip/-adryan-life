@@ -64,10 +64,10 @@ ground(18,230,road,0,0,-.105);ground(230,16,road,0,0,-.105);
 ground(4,230,side,-11,0,-.055);ground(4,230,side,11,0,-.055);ground(230,4,side,0,-10,-.055);ground(230,4,side,0,10,-.055);
 for(let i=-105;i<=105;i+=10){box(.16,.025,1.2,mat(0xe5d9a5),0,.01,i,false);box(1.2,.025,.16,mat(0xe5d9a5),i,.012,0,false)}
 // Buildings around a walkable city block
+const worldColliders=[];
 function building(x,z,w,d,h,color,label){worldColliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65});const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
 building(-25,-23,17,16,13,0xd9d3c3,'');building(25,-25,20,15,17,0xe3d9c9,'');building(-29,25,17,18,11,0xd2dfd9,'');building(30,28,19,16,15,0xd5cbb9,'');building(-57,-8,15,20,20,0xabbec5,'');building(58,7,17,20,18,0xd5d2c8,'');
 building(-48,52,22,18,9,0xe2d8c7,'');building(48,-55,22,17,12,0xc8d6d1,'');
-const worldColliders=[];
 const treePositions=[];
 for(let i=0;i<34;i++){const a=i*2.399,r=31+(i%5)*7;treePositions.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:.9+(i%4)*.22})}
 function addInstancedVegetation(){
