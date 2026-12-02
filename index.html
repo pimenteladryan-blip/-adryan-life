@@ -118,7 +118,7 @@ document.querySelector('#run').onpointerup=stopRun;document.querySelector('#run'
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 stick.onpointerdown=e=>{stickTouch=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};
 stick.onpointermove=e=>{if(e.pointerId===stickTouch)moveStick(e)};
-function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),k=Math.min(1,46/(len||1));moveX=dx/46*k;moveY=dy/46*k;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),k=Math.min(1,46/(len||1));moveX=-dx/46*k;moveY=-dy/46*k;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
 function resetStick(){stickTouch=null;moveX=moveY=0;nub.style.transform=''}
 stick.onpointerup=resetStick;stick.onpointercancel=resetStick;
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38&&e.clientY>innerHeight*.55)return;lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
