@@ -62,22 +62,27 @@ car(8,-7,0xb84e42);car(-7,8,0xe1e5e5);car(42,1,0x345f83);
 // Player model
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0x9b684d),shirt=mat(0x2677a8),shorts=mat(0x202c3a),shoe=mat(0xe9e9e2),hair=mat(0x202020);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.8,5,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.48;head.castShadow=true;player.add(head);
-const haircap=new THREE.Mesh(new THREE.SphereGeometry(.365,16,8,0,Math.PI*2,0,Math.PI*.55),hair);haircap.position.y=2.55;player.add(haircap);
-const legL=box(.28,.85,.3,shorts,0,0,0),legR=box(.28,.85,.3,shorts,0,0,0);legL.position.set(-.23,.55,0);legR.position.set(.23,.55,0);player.add(legL,legR);
-const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,7),shirt),armR=armL.clone();armL.position.set(-.59,1.55,0);armR.position.set(.59,1.55,0);armL.rotation.z=-.16;armR.rotation.z=.16;player.add(armL,armR);
-const footL=box(.3,.18,.52,shoe,0,0,0),footR=footL.clone();footL.position.set(-.23,.15,-.12);footR.position.set(.23,.15,-.12);player.add(footL,footR);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.82,6,10),shirt);torso.position.y=1.58;torso.castShadow=true;player.add(torso);
+const headGroup=new THREE.Group();headGroup.position.y=2.48;player.add(headGroup);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),skin);head.castShadow=true;headGroup.add(head);
+const haircap=new THREE.Mesh(new THREE.SphereGeometry(.35,20,12,0,Math.PI*2,0,Math.PI*.55),hair);haircap.position.y=.055;headGroup.add(haircap);
+// Cada membro gira no próprio encaixe, evitando órbitas e saltos visuais.
+function makeLeg(x){const pivot=new THREE.Group();pivot.position.set(x,1.02,0);player.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.62,5,8),shorts);limb.position.y=-.39;limb.castShadow=true;pivot.add(limb);const foot=new THREE.Mesh(new THREE.BoxGeometry(.29,.17,.5),shoe);foot.position.set(0,-.78,-.13);foot.castShadow=true;pivot.add(foot);return pivot}
+const legL=makeLeg(-.22),legR=makeLeg(.22);
+function makeArm(x,sign){const pivot=new THREE.Group();pivot.position.set(x,1.98,0);pivot.rotation.z=sign*.12;player.add(pivot);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.57,5,8),shirt);limb.position.y=-.34;limb.castShadow=true;pivot.add(limb);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),skin);hand.position.y=-.72;pivot.add(hand);return pivot}
+const armL=makeArm(-.49,-1),armR=makeArm(.49,1);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
 player.position.set(0,0,5);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),mat(0xf4f1e8));ball.position.set(-55,.33,40);scene.add(ball);for(let i=0;i<5;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.12,6),dark);patch.position.set(-55+Math.cos(i*1.25)*.31,.35,40+Math.sin(i*1.25)*.31);scene.add(patch)}
 let yaw=0,pitchCam=-.12,first=false,running=false,jumpV=0,onGround=true,moveX=0,moveY=0,keys={},lookTouch=null,stickTouch=null,toastTimer;
+let velocityX=0,velocityZ=0,walkT=0;
 function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.opacity=0,2100)}
 function setCamera(){document.querySelector('#cam').textContent='CÂMERA: '+(first?'1ª PESSOA':'3ª PESSOA');document.querySelector('#crosshair').style.opacity=first?.8:.15}
 document.querySelector('#cam').onclick=()=>{first=!first;setCamera();toast(first?'Visão em primeira pessoa':'Visão em terceira pessoa')};
 document.querySelector('#map').onclick=()=>toast('Campo: noroeste · Escola: ao lado do campo · Centro: praça principal');
 document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();if(onGround){jumpV=7.2;onGround=false}};
-document.querySelector('#run').onpointerdown=()=>{running=true;document.querySelector('#run').style.background='#2b9c65'};document.querySelector('#run').onpointerup=()=>{running=false;document.querySelector('#run').style.background=''};
+document.querySelector('#run').onpointerdown=()=>{running=true;document.querySelector('#run').style.background='#2b9c65'};function stopRun(){running=false;document.querySelector('#run').style.background=''}
+document.querySelector('#run').onpointerup=stopRun;document.querySelector('#run').onpointercancel=stopRun;document.querySelector('#run').onpointerleave=stopRun;
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 stick.onpointerdown=e=>{stickTouch=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};
 stick.onpointermove=e=>{if(e.pointerId===stickTouch)moveStick(e)};
@@ -89,13 +94,23 @@ renderer.domElement.addEventListener('pointermove',e=>{if(!lookTouch||lookTouch.
 renderer.domElement.addEventListener('pointerup',e=>{if(lookTouch?.id===e.pointerId)lookTouch=null});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&onGround){jumpV=7.2;onGround=false}if(e.key.toLowerCase()==='shift')running=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
-const clock=new THREE.Clock();let walkT=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
-const speed=running?8.2:4.5;const dx=(Math.sin(yaw)*my+Math.cos(yaw)*mx)*speed*dt,dz=(-Math.cos(yaw)*my+Math.sin(yaw)*mx)*speed*dt;
-player.position.x+=dx;player.position.z+=dz;player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
-if(mag>.08){player.rotation.y=Math.atan2(dx,dz);walkT+=dt*(running?13:8);legL.rotation.x=Math.sin(walkT)*.55;legR.rotation.x=-Math.sin(walkT)*.55;armL.rotation.x=-Math.sin(walkT)*.35;armR.rotation.x=Math.sin(walkT)*.35}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
-jumpV-=18*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
-if(first){camera.position.set(player.position.x,player.position.y+2.32,player.position.z);camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.65,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*7,3.1+pitchCam*3,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target)}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
+const speed=running?7.1:3.8;const desiredX=(Math.sin(yaw)*my+Math.cos(yaw)*mx)*speed,desiredZ=(-Math.cos(yaw)*my+Math.sin(yaw)*mx)*speed;
+const blend=1-Math.exp(-12*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
+if(mag<.02){velocityX*=Math.exp(-7*dt);velocityZ*=Math.exp(-7*dt)}
+const dx=velocityX*dt,dz=velocityZ*dt;player.position.x+=dx;player.position.z+=dz;
+player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
+const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
+if(moving){player.rotation.y+=(Math.atan2(-velocityX,-velocityZ)-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;walkT+=dt*(running?11.5:8.2)*Math.min(1,actualSpeed/speed)}
+const stride=moving?Math.sin(walkT):0,fade=1-Math.exp(-10*dt);
+const legSwing=moving?stride*(running?.78:.53):0;
+legL.rotation.x+=(legSwing-legL.rotation.x)*fade;legR.rotation.x+=(-legSwing-legR.rotation.x)*fade;
+armL.rotation.x+=(-legSwing*.62-armL.rotation.x)*fade;armR.rotation.x+=(legSwing*.62-armR.rotation.x)*fade;
+const bob=moving?Math.abs(Math.sin(walkT*2))*(running?.075:.045):0;
+torso.position.y+=(1.58+bob-torso.position.y)*fade;headGroup.rotation.z+=(moving?Math.sin(walkT)*.025:0-headGroup.rotation.z)*fade;
+jumpV-=19*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
+if(first){const desired=new THREE.Vector3(player.position.x,player.position.y+2.32,player.position.z);camera.position.lerp(desired,1-Math.exp(-18*dt));camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*6.2,2.65+pitchCam*2.2,Math.cos(yaw)*6.2);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.exp(-7.5*dt));camera.lookAt(target)}
 renderer.render(scene,camera);bar.style.width='100%'}
 setCamera();animate();setTimeout(()=>{loading.style.opacity=0;setTimeout(()=>loading.remove(),500);toast('Use o joystick para começar a explorar!')},700);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
