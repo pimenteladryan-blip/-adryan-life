@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="rotateNotice"><div class="inner"><span class="phone">📱</span>ADRYAN LIFE fica melhor deitado!<br><small style="display:block;margin-top:10px;font-weight:500;color:#c8d8e3">Gire o celular para jogar em modo paisagem.</small></div></div>
-<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.4 · PROTAGONISTA PRÓPRIO + NPCs DETALHADOS</small></div></div>
+<div id="loading"><div><h1>ADRYAN LIFE</h1><p>Carregando seu mundo...</p><div id="bar"><i></i></div><small>BUILD 3.5 · NPCs COM IA LOCAL</small></div></div>
 <div id="hud">
- <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.4 · NOVOS PERSONAGENS</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
+ <div id="top"><div class="glass"><div class="brand">ADRYAN LIFE</div><div class="sub">BUILD 3.5 · NPCs INTELIGENTES</div></div><div class="right"><span class="uiBtn" id="clockHud">12:00</span><button class="uiBtn" id="cam">CÂMERA: 3ª PESSOA</button><button class="uiBtn" id="zoomOut">−</button><button class="uiBtn" id="zoomIn">+</button><button class="uiBtn" id="map">MAPA</button></div></div>
  <div id="mission" class="glass"><b>MISSÃO ATUAL · 01</b>Explore a cidade e encontre o campo de futebol.<div style="margin-top:6px;color:#d5e5e9">CONTROLES<br>Joystick: andar · Arraste: olhar<br>⤴ Pular · ⚡ Correr</div></div>
  <div id="hint">Bem-vindo ao seu mundo. Explore!</div><div id="dialogue"><b>CONVERSA</b><span></span></div><div id="crosshair"></div><div id="mapPanel"><canvas id="miniMap" width="256" height="256"></canvas></div>
  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">PULAR</button><button class="action" id="talk">FALAR</button><button class="action" id="kick">CHUTAR</button><button class="action primary" id="run">CORRER</button></div></div>
@@ -112,7 +112,7 @@ function createNPC(x,z,shirtColor,pantsColor,phase){
   const hand=new THREE.Mesh(new THREE.SphereGeometry(.052,9,8),skinMat);hand.position.y=-.51;arm.add(hand);
   limbs.push({leg,arm,side});
  }
- npcList.push({root,limbs,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9});
+ npcList.push({root,limbs,phase,speed:.45+(phase%3)*.12,originX:x,originZ:z,range:2.5+(phase%3),turn:phase*.9,state:'wander',stateTimer:0,chatCount:0,lastGreeting:-99,personality:phase%3,walkBlend:0,headGroup,homeX:x,homeZ:z});
 }
 createNPC(-5,-15,0x3978b7,0x26384a,1);
 createNPC(14,16,0xc77c42,0x394a65,2);
@@ -121,16 +121,52 @@ createNPC(37,-9,0xd1d4d1,0x486b53,4);
 createNPC(-43,7,0xd0a34d,0x343a47,5);
 createNPC(5,34,0x4d9b83,0x39465a,6);
 let nearbyNPC=null,dialogueUntil=0,dialogueIndex=0;
-const npcDialogues=[["E aí! Vai jogar uma bola hoje?","O campo fica ali perto. Bora treinar!","Esse fim de tarde tá perfeito pra jogar."],["Você conhece bem essa região?","Sempre tem alguém caminhando por aqui.","Qualquer hora a gente se encontra no campo."]];
-function interactNPC(){if(!nearbyNPC){toast("Chegue mais perto de alguém para conversar.");return}const lines=npcDialogues[(nearbyNPC.phase-1)%npcDialogues.length];const panel=document.querySelector("#dialogue");panel.querySelector("span").textContent=lines[dialogueIndex%lines.length];dialogueIndex++;panel.classList.add("show");dialogueUntil=clock.elapsedTime+7;nearbyNPC.root.rotation.y=Math.atan2(player.position.x-nearbyNPC.root.position.x,player.position.z-nearbyNPC.root.position.z);toast("Você iniciou uma conversa.");}
+const npcDialogues=[
+ ["E aí! Vai jogar uma bola hoje?","O campo fica ali perto. Bora treinar!","Esse fim de tarde tá perfeito pra jogar.","Se quiser bater uma bola, eu topo."],
+ ["Você conhece bem essa região?","Sempre tem alguém caminhando por aqui.","Qualquer hora a gente se encontra no campo.","Hoje a cidade tá bem movimentada."],
+ ["Tá explorando por aqui?","Vi você chegando de longe.","Tem bastante coisa pra descobrir nessa cidade.","Boa caminhada!"]
+];
+const npcMemory=new WeakMap();
+function npcLine(n){
+ const memory=npcMemory.get(n)||0;
+ const lines=npcDialogues[n.personality];
+ const contextual=memory===0?["Prazer, ainda não tínhamos conversado!","E aí, tudo certo?"]:memory===1?["Olha quem voltou!","A gente já se encontrou antes, né?"]:["Você já conhece esse lugar bem!","De novo por aqui? Bora conversar."];
+ n.chatCount++;npcMemory.set(n,memory+1);
+ return n.chatCount===1?contextual[memory>1?1:0]:lines[(n.chatCount+n.phase)%lines.length];
+}
+function interactNPC(){if(!nearbyNPC){toast("Chegue mais perto de alguém para conversar.");return}const panel=document.querySelector("#dialogue");panel.querySelector("b").textContent="CONVERSA · MORADOR";panel.querySelector("span").textContent=npcLine(nearbyNPC);dialogueIndex++;panel.classList.add("show");dialogueUntil=clock.elapsedTime+8;nearbyNPC.state="chat";nearbyNPC.stateTimer=2.5;nearbyNPC.root.rotation.y=Math.atan2(player.position.x-nearbyNPC.root.position.x,player.position.z-nearbyNPC.root.position.z);toast("A pessoa está conversando com você.");}
 function updateInteraction(){let best=null,bestD=4.2;for(const n of npcList){const d=Math.hypot(player.position.x-n.root.position.x,player.position.z-n.root.position.z);if(d<bestD){best=n;bestD=d}}nearbyNPC=best;const btn=document.querySelector("#talk");btn.style.opacity=best?"1":".48";btn.style.borderColor=best?"#b9f1c4":"#ffffff70";if(best){document.querySelector("#hint").textContent="Pessoa por perto · toque em FALAR ou pressione Q";if(clock.elapsedTime>dialogueUntil)document.querySelector("#dialogue").classList.remove("show");}else{document.querySelector("#hint").textContent="Explore a cidade. Encontre pessoas e converse!";document.querySelector("#dialogue").classList.remove("show");}}
 function updateNPCs(dt,time){
  for(const n of npcList){
-  const t=time*n.speed+n.phase,dx=Math.cos(t)*n.range,dz=Math.sin(t*.72)*n.range;
-  n.root.position.x=n.originX+dx;n.root.position.z=n.originZ+dz;
-  n.root.rotation.y=Math.atan2(-Math.sin(t)*n.range*.72,-Math.sin(t)*n.range);
-  const gait=Math.sin(t*5)*.42;
-  for(const l of n.limbs){l.leg.rotation.x=gait*l.side;l.arm.rotation.x=-gait*l.side*.75}
+  const px=player.position.x-n.root.position.x,pz=player.position.z-n.root.position.z,dist=Math.hypot(px,pz);
+  let targetX=n.originX+Math.cos(time*n.speed+n.phase)*n.range;
+  let targetZ=n.originZ+Math.sin(time*n.speed*.72+n.phase)*n.range;
+  let desiredSpeed=n.speed,faceX,faceZ;
+  if(dist<6.5){
+   n.state=dist<3.25?"chat":"notice";
+   faceX=px;faceZ=pz;
+   if(dist>3.25){targetX=n.root.position.x+px/Math.max(dist,.001)*Math.min(.75*dt,dist-3.1);targetZ=n.root.position.z+pz/Math.max(dist,.001)*Math.min(.75*dt,dist-3.1);desiredSpeed=.72}
+   else desiredSpeed=0;
+   if(dist<3.25&&time-n.lastGreeting>24&&time>dialogueUntil){
+    n.lastGreeting=time;
+    const panel=document.querySelector("#dialogue");
+    panel.querySelector("b").textContent="NPC · "+(n.personality===0?"JOGADOR":n.personality===1?"MORADOR":"VISITANTE");
+    panel.querySelector("span").textContent=["E aí! Tudo certo? Vai dar uma volta pela cidade?","Oi! Se quiser conhecer o campo, fica naquela direção.","Salve! Tô aproveitando esse fim de tarde."][n.personality];
+    panel.classList.add("show");dialogueUntil=time+3.2;
+   }
+  }else{
+   n.state="wander";faceX=targetX-n.root.position.x;faceZ=targetZ-n.root.position.z;
+  }
+  if(n.state==="wander"||n.state==="notice"){
+   const dx=targetX-n.root.position.x,dz=targetZ-n.root.position.z,d=Math.hypot(dx,dz);
+   if(d>.08){n.root.position.x+=dx/Math.max(d,.001)*desiredSpeed*dt;n.root.position.z+=dz/Math.max(d,.001)*desiredSpeed*dt}
+  }
+  if(Math.hypot(faceX,faceZ)>.01){const wanted=Math.atan2(-faceX,-faceZ),diff=Math.atan2(Math.sin(wanted-n.root.rotation.y),Math.cos(wanted-n.root.rotation.y));n.root.rotation.y+=diff*(1-Math.exp(-7*dt))}
+  const moving=n.state==="wander"||(n.state==="notice"&&dist>3.25);
+  const gait=moving?Math.sin(time*6+n.phase)*.42:Math.sin(time*1.6+n.phase)*.035;
+  for(const l of n.limbs){l.leg.rotation.x=moving?gait*l.side:0;l.arm.rotation.x=moving?-gait*l.side*.75:(l.side*.06);}
+  n.headGroup.rotation.y=Math.sin(time*1.1+n.phase)*.08+(n.state!=="wander"?Math.atan2(faceX,faceZ)*.16:0);
+  n.headGroup.rotation.x=n.state==="chat"?-.045:Math.sin(time*1.4+n.phase)*.018;
  }
 }
 
@@ -201,9 +237,9 @@ function loadEnvironmentAssets(){
        if(avatarActions.idle){avatarActions.idle.play();activeAvatarAction=avatarActions.idle}
      }
      fallbackVisual.visible=false;assetStatus.character=true;
-     toast('Protagonista ADRYAN carregado!');
+     toast('Seu personagem foi carregado!');
    }catch(err){console.warn('Falha ao preparar o protagonista GLB. Mantendo fallback.',err)}
- },undefined,err=>console.warn('GLB do protagonista não encontrado em ./assets/adryan_personagem.glb. Mantendo personagem local.',err));
+ },undefined,err=>{console.warn('GLB do protagonista não encontrado em ./assets/adryan_personagem.glb. Mantendo personagem local.',err);toast('Modelo 3D próprio não encontrado. Usando personagem provisório.');});
 }
 loadEnvironmentAssets();
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x15252b,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
