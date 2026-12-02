@@ -441,26 +441,27 @@ function drawMiniMap(){const c=mapCtx;c.clearRect(0,0,256,256);c.fillStyle='#789
 function updateCamera(target,desired){const dir=desired.clone().sub(target),distance=dir.length();cameraRay.set(target,dir.normalize());cameraRay.far=distance;const hits=cameraRay.intersectObjects(cameraBlockers,false);let safeDistance=distance;if(hits.length)safeDistance=Math.max(1.2,hits[0].distance-.35);const safe=target.clone().addScaledVector(dir.normalize(),safeDistance);camera.position.lerp(safe,1-Math.exp(-10*dtGlobal));camera.lookAt(target)}
 let dtGlobal=.016;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);dtGlobal=dt;updateWorld(dt);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
-const inputStrength=Math.min(1,mag),runningNow=running||inputStrength>.84,speed=runningNow?8.8:3.2;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const camForwardX=-Math.sin(yaw),camForwardZ=-Math.cos(yaw),camRightX=Math.cos(yaw),camRightZ=-Math.sin(yaw);const desiredX=(camForwardX*my+camRightX*mx)*speed*inputStrength,desiredZ=(camForwardZ*my+camRightZ*mx)*speed*inputStrength;
-const blend=1-Math.exp(-19*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
-if(mag<.035){velocityX*=Math.exp(-11*dt);velocityZ*=Math.exp(-11*dt)}
+const inputStrength=Math.min(1,mag),runningNow=running||inputStrength>.84,speed=runningNow?8.8:3.5;const inputLen=Math.hypot(mx,my);if(inputLen>1){mx/=inputLen;my/=inputLen}const camForwardX=-Math.sin(yaw),camForwardZ=-Math.cos(yaw),camRightX=Math.cos(yaw),camRightZ=-Math.sin(yaw);const desiredX=(camForwardX*my+camRightX*mx)*speed*inputStrength,desiredZ=(camForwardZ*my+camRightZ*mx)*speed*inputStrength;
+// Aceleração progressiva, frenagem mais firme e controle reduzido no ar.
+const hasInput=inputStrength>.035,airborne=!onGround,response=airborne?4.8:(hasInput?(runningNow?10.5:13.5):17.5),blend=1-Math.exp(-response*dt);velocityX+=(desiredX-velocityX)*blend;velocityZ+=(desiredZ-velocityZ)*blend;
 const dx=velocityX*dt,dz=velocityZ*dt;let nextX=THREE.MathUtils.clamp(player.position.x+dx,-105,105),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-105,105);
 for(const c of worldColliders){if(c.r){const ox=nextX-c.x,oz=nextZ-c.z,d=Math.hypot(ox,oz),min=c.r+.38;if(d<min){const inv=1/(d||.001);nextX=c.x+ox*inv*min;nextZ=c.z+oz*inv*min}}else{const px=THREE.MathUtils.clamp(nextX,c.minX,c.maxX),pz=THREE.MathUtils.clamp(nextZ,c.minZ,c.maxZ),ox=nextX-px,oz=nextZ-pz,d=Math.hypot(ox,oz);if(d<.38){if(Math.abs(ox)>Math.abs(oz))nextX=px+Math.sign(ox||1)*.38;else nextZ=pz+Math.sign(oz||1)*.38}}}
 player.position.x=nextX;player.position.z=nextZ;
-const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.18;
+const actualSpeed=Math.hypot(velocityX,velocityZ),moving=actualSpeed>.24,gait=THREE.MathUtils.clamp(actualSpeed/(runningNow?8.8:3.5),0,1);
 if(avatarMixer){avatarMixer.update(dt);playAvatarAction(!onGround&&avatarActions.jump?'jump':moving?(runningNow?'run':'walk'):'idle')}
 
-if(moving){const facing=Math.atan2(-velocityX,-velocityZ),angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-11*dt));walkT+=actualSpeed*dt*(runningNow?2.9:2.35)}else idleT+=dt;
-const fade=1-Math.exp(-12*dt),stride=Math.sin(walkT),swing=moving?stride*(runningNow?.82:.58):0,opposite=-swing;
-legL.hip.rotation.x+=(swing-legL.hip.rotation.x)*fade;legR.hip.rotation.x+=(opposite-legR.hip.rotation.x)*fade;
-const kneeL=moving?Math.max(0,-stride)*(runningNow?.95:.55):0,kneeR=moving?Math.max(0,stride)*(runningNow?.95:.55):0;
-legL.knee.rotation.x+=((!onGround?.85:kneeL)-legL.knee.rotation.x)*fade;legR.knee.rotation.x+=((!onGround?.85:kneeR)-legR.knee.rotation.x)*fade;
-legL.ankle.rotation.x+=(-legL.hip.rotation.x*.35-legL.ankle.rotation.x)*fade;legR.ankle.rotation.x+=(-legR.hip.rotation.x*.35-legR.ankle.rotation.x)*fade;
-const jumpPose=!onGround?-.55:0;armL.shoulder.rotation.x+=((jumpPose-swing*.72)-armL.shoulder.rotation.x)*fade;armR.shoulder.rotation.x+=((jumpPose-opposite*.72)-armR.shoulder.rotation.x)*fade;
-armL.elbow.rotation.x+=((moving?.18+Math.max(0,stride)*.3:.12)-armL.elbow.rotation.x)*fade;armR.elbow.rotation.x+=((moving?.18+Math.max(0,-stride)*.3:.12)-armR.elbow.rotation.x)*fade;
-const bob=!onGround?.10:(moving?Math.abs(Math.sin(walkT*2))*(runningNow?.055:.028):Math.sin(idleT*2)*.012);
-upperBody.position.y+=(bob-upperBody.position.y)*fade;upperBody.rotation.x+=((moving?(runningNow?-.095:-.025):Math.sin(idleT*1.3)*.01)-upperBody.rotation.x)*fade;upperBody.rotation.z+=((moving?Math.sin(walkT)*.028:Math.sin(idleT*.8)*.006)-upperBody.rotation.z)*fade;torso.rotation.x+=((moving?(runningNow?-.025:-.01):0)-torso.rotation.x)*fade;
-headGroup.rotation.z+=((moving?Math.sin(walkT)*.018:Math.sin(idleT*.7)*.012)-headGroup.rotation.z)*fade;headGroup.rotation.x+=((moving?-.025:Math.sin(idleT*1.4)*.012)-headGroup.rotation.x)*fade;
+let turnLean=0;
+if(moving){const facing=Math.atan2(-velocityX,-velocityZ),angleDiff=Math.atan2(Math.sin(facing-player.rotation.y),Math.cos(facing-player.rotation.y));player.rotation.y+=angleDiff*(1-Math.exp(-13*dt));turnLean=THREE.MathUtils.clamp(-angleDiff*.2,-.11,.11);walkT+=dt*(runningNow?10.8:7.4)*gait}else idleT+=dt;
+const fade=1-Math.exp(-14*dt),stride=Math.sin(walkT),opposite=-stride,swing=moving?stride*(runningNow?.78:.48)*gait:0,backSwing=-swing;
+legL.hip.rotation.x+=(swing-legL.hip.rotation.x)*fade;legR.hip.rotation.x+=(backSwing-legR.hip.rotation.x)*fade;
+const kneeL=moving?Math.max(0,-stride)*(runningNow?1.05:.62)*gait:0,kneeR=moving?Math.max(0,stride)*(runningNow?1.05:.62)*gait:0;
+legL.knee.rotation.x+=((!onGround?.82:kneeL)-legL.knee.rotation.x)*fade;legR.knee.rotation.x+=((!onGround?.82:kneeR)-legR.knee.rotation.x)*fade;
+legL.ankle.rotation.x+=(-legL.hip.rotation.x*.42-legL.ankle.rotation.x)*fade;legR.ankle.rotation.x+=(-legR.hip.rotation.x*.42-legR.ankle.rotation.x)*fade;
+const jumpPose=!onGround?-.55:0;armL.shoulder.rotation.x+=((jumpPose-swing*.82)-armL.shoulder.rotation.x)*fade;armR.shoulder.rotation.x+=((jumpPose-backSwing*.82)-armR.shoulder.rotation.x)*fade;
+armL.elbow.rotation.x+=((moving?.12+Math.max(0,stride)*.32*gait:.08)-armL.elbow.rotation.x)*fade;armR.elbow.rotation.x+=((moving?.12+Math.max(0,-stride)*.32*gait:.08)-armR.elbow.rotation.x)*fade;
+const bob=!onGround?.10:(moving?Math.abs(Math.sin(walkT*2))*(runningNow?.052:.022)*gait:Math.sin(idleT*2)*.012);
+upperBody.position.y+=(bob-upperBody.position.y)*fade;upperBody.rotation.x+=((moving?(runningNow?-.105:-.018):Math.sin(idleT*1.3)*.01)-upperBody.rotation.x)*fade;upperBody.rotation.z+=((moving?Math.sin(walkT)*.022+turnLean:Math.sin(idleT*.8)*.006)-upperBody.rotation.z)*fade;torso.rotation.x+=((moving?(runningNow?-.035:-.006):0)-torso.rotation.x)*fade;
+headGroup.rotation.z+=((moving?Math.sin(walkT)*.012:Math.sin(idleT*.7)*.012)-headGroup.rotation.z)*fade;headGroup.rotation.x+=((moving?-.018:Math.sin(idleT*1.4)*.012)-headGroup.rotation.x)*fade;
 jumpV-=19*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}
 if(first){const target=new THREE.Vector3(player.position.x,player.position.y+2.22,player.position.z);camera.position.lerp(target,1-Math.exp(-18*dt));camera.rotation.order='YXZ';camera.rotation.set(pitchCam,yaw,0)}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.58,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,1.15+cameraDistance*.22+pitchCam*2.1,Math.cos(yaw)*cameraDistance),desired=target.clone().add(offset);updateCamera(target,desired)}
 updateBall(dt);updateNPCs(dt,clock.elapsedTime);updateInteraction();drawMiniMap();
