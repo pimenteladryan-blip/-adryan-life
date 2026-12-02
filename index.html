@@ -35,16 +35,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const loading=document.querySelector('#loading'),bar=document.querySelector('#bar i'),toastEl=document.querySelector('#toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,65,190);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x64734e,2.1));
-const sun=new THREE.DirectionalLight(0xfff0d7,3.1);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00025;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff0d7,3.1);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x6d9b62),road=mat(0x343e47),side=mat(0xc4c3ad),white=mat(0xf2f0df),dark=mat(0x263746),green=mat(0x2f8056),glass= new THREE.MeshStandardMaterial({color:0x83c3d3,roughness:.25,metalness:.2});
 function box(w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function ground(w,d,material,x=0,z=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,-.04,z);o.receiveShadow=true;scene.add(o);return o}
-ground(260,260,grass);
-ground(18,230,road,0,0);ground(230,16,road,0,0);
-ground(4,230,side,-11,0);ground(4,230,side,11,0);ground(230,4,side,0,-10);ground(230,4,side,0,10);
+function ground(w,d,material,x=0,z=0,y=-.12){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
+// Camadas separadas: evita superfícies coplanares piscando (z-fighting) no celular.
+ground(260,260,grass,0,0,-.18);
+ground(18,230,road,0,0,-.105);ground(230,16,road,0,0,-.105);
+ground(4,230,side,-11,0,-.055);ground(4,230,side,11,0,-.055);ground(230,4,side,0,-10,-.055);ground(230,4,side,0,10,-.055);
 for(let i=-105;i<=105;i+=10){box(.16,.025,1.2,mat(0xe5d9a5),0,.01,i,false);box(1.2,.025,.16,mat(0xe5d9a5),i,.012,0,false)}
 // Buildings around a walkable city block
 function building(x,z,w,d,h,color,label){const base=box(w,h,d,mat(color),x,h/2,z);box(w+.35,.35,d+.35,mat(0x263846),x,h+.15,z);for(let yy=2.2;yy<h-1;yy+=2.6){for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.4){box(1.35,1.15,.08,glass,x+xx,yy,z-d/2-.045,false);box(.08,1.2,.08,dark,x+xx,yy,z-d/2-.1,false)}}if(label){const sign=box(Math.min(w-1,7),.8,.18,mat(0x1d624a),x,h*.68,z-d/2-.16,false);}}
@@ -53,7 +54,7 @@ building(-48,52,22,18,9,0xe2d8c7,'');building(48,-55,22,17,12,0xc8d6d1,'');
 function tree(x,z,s=1){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.32*s,2.3*s,7),mat(0x76533b));trunk.position.set(x,1.15*s,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45*s,1),mat(0x397b50));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.95*s,1),mat(0x4f925d));crown2.position.set(x+.55*s,3.45*s,z-.2*s);scene.add(crown2)}
 for(let i=0;i<24;i++){const a=i*2.399,r=34+(i%4)*7;tree(Math.cos(a)*r,Math.sin(a)*r,.8+(i%3)*.15)}
 // Football ground and school
-const pitch=ground(48,30,mat(0x397c4e),-61,43);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
+const pitch=ground(48,30,mat(0x397c4e),-61,43,-.045);const lineMat=mat(0xf1f4e8);function line(x,z,w,d){box(w,.035,d,lineMat,x,.025,z,false)}
 line(-61,28,48,.12);line(-61,58,48,.12);line(-85,43,.12,30);line(-37,43,.12,30);line(-61,43,.12,30);const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.95,48),lineMat);circle.rotation.x=-Math.PI/2;circle.position.set(-61,.04,43);scene.add(circle);
 box(1,.1,8,white,-84.5,.1,43,false);box(1,.1,8,white,-37.5,.1,43,false);box(5,3,.5,white,-85,1.5,43);box(5,3,.5,white,-37,1.5,43);
 building(-61,67,27,13,9,0xe7dfc9,'');const sign=box(12,1,.35,mat(0x236a4b),-61,8,60,false);
