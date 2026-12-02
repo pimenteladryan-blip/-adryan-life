@@ -90,7 +90,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(lookTouch?.id===e.pointe
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&onGround){jumpV=7.2;onGround=false}if(e.key.toLowerCase()==='shift')running=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
 const clock=new THREE.Clock();let walkT=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const fwd=(moveY||keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=(moveX||keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const fwd=-moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideMove=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=sideMove,my=fwd;const mag=Math.hypot(mx,my);if(mag>1){mx/=mag;my/=mag}
 const speed=running?8.2:4.5;const dx=(Math.sin(yaw)*my+Math.cos(yaw)*mx)*speed*dt,dz=(-Math.cos(yaw)*my+Math.sin(yaw)*mx)*speed*dt;
 player.position.x+=dx;player.position.z+=dz;player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
 if(mag>.08){player.rotation.y=Math.atan2(dx,dz);walkT+=dt*(running?13:8);legL.rotation.x=Math.sin(walkT)*.55;legR.rotation.x=-Math.sin(walkT)*.55;armL.rotation.x=-Math.sin(walkT)*.35;armR.rotation.x=Math.sin(walkT)*.35}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
