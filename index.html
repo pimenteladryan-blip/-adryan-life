@@ -376,7 +376,6 @@ function makeArm(x,sign){
 const armL=makeArm(-.405,-1),armR=makeArm(.405,1);
 fallbackVisual.scale.setScalar(.92);
 const assetStatus={character:false,trees:false,vehicle:false,props:false};
-const assetStatus={character:false,trees:false,vehicle:false,props:false};
 let avatarMixer=null,avatarActions={},activeAvatarAction=null,externalAvatar=null;
 function playAvatarAction(kind){if(!avatarMixer)return;const a=avatarActions[kind]||avatarActions.idle||avatarActions.walk||Object.values(avatarActions)[0];if(!a)return;if(a!==activeAvatarAction){if(activeAvatarAction)activeAvatarAction.fadeOut(.2);a.reset().fadeIn(.2).play();activeAvatarAction=a}a.paused=false;a.timeScale=kind==='run'?1.08:kind==='walk'?.92:kind==='jump'?1:1;}
 function addTreeCopies(source,positions,targetHeight){
