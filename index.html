@@ -96,16 +96,23 @@ function loadCharacter(){
   toast('Personagem 3D carregado!');
  },undefined,()=>{console.warn('Personagem 3D indisponível; usando modelo reserva.')});
 }
+function addTreeCopies(source,positions,targetHeight){
+ source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source),height=bounds.getSize(new THREE.Vector3()).y;
+ for(const p of positions){const t=source.clone(true);t.scale.setScalar((p.s*targetHeight)/Math.max(height,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
+}
 function loadEnvironmentAssets(){
- const oakUrl='https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb';
- const pineUrl='https://cdn.vibegamer.io/assets/pine-tree-kenney/'; // substituído pelo modelo Pine Tree abaixo
- assetLoader.load(oakUrl,gltf=>{
-  const source=gltf.scene;source.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(source),h=b.getSize(new THREE.Vector3()).y;
-  for(const p of treePositions){const t=source.clone(true);t.scale.setScalar((p.s*4.2)/Math.max(h,.01));t.position.set(p.x,0,p.z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(t)}
-  assetStatus.trees=true;
- },undefined,()=>console.warn('Árvores externas indisponíveis.'));
+ const oakPositions=treePositions.filter((p,i)=>i%2===0);
+ const pinePositions=treePositions.filter((p,i)=>i%2===1);
+ assetLoader.load('https://cdn.vibegamer.io/assets/tree-oak-kenney/642578b999/tree-oak-kenney.glb',gltf=>{
+  addTreeCopies(gltf.scene,oakPositions,4.1);assetStatus.trees=true;
+ },undefined,()=>console.warn('Modelo de carvalho indisponível.'));
+ assetLoader.load('https://cdn.vibegamer.io/assets/tree-pine-tall-a-detailed-kenney/a34bda36ad/tree-pine-tall-a-detailed-kenney.glb',gltf=>{
+  addTreeCopies(gltf.scene,pinePositions,5.4);
+ },undefined,()=>console.warn('Modelo de pinheiro indisponível.'));
  assetLoader.load('https://cdn.vibegamer.io/assets/van-kenney/9501720c90/van-kenney.glb',gltf=>{
-  const van=gltf.scene;van.scale.setScalar(1.9);van.position.set(15,0,-12);van.rotation.y=-Math.PI/2;van.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(van);assetStatus.vehicle=true;
+  const van=gltf.scene;van.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(van),size=bounds.getSize(new THREE.Vector3());
+  van.scale.setScalar(4.4/Math.max(size.x,size.z));van.position.set(15,0,-12);van.rotation.y=-Math.PI/2;
+  van.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(van);assetStatus.vehicle=true;
  },undefined,()=>console.warn('Van externa indisponível.'));
 }
 loadCharacter();loadEnvironmentAssets();
